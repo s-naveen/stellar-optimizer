@@ -107,12 +107,12 @@ import {
   appliedElement,
   auraLanes,
   aurasAt,
+  coveredRotations,
   damagingHits,
   groupArrivals,
   measuredPlay,
   measuredRange,
   momentBuffKey,
-  coveredRotations,
   onFieldAt,
   stretchDamage,
   timelineTracks,
@@ -3995,7 +3995,9 @@ function TrackRow({
                 color: 'text.primary',
                 opacity: 0.85,
                 ...numSx,
-                '@container (max-width: 15px)': { display: 'none' },
+                // (hidden where the step is narrower than its label: "92.4%" needs more than "3")
+                [`@container (max-width: ${labelWidth(seg.text ?? seg.value)}px)`]:
+                  { display: 'none' },
               }}
             >
               {+seg.value / track.max > 0.55 ? (seg.text ?? seg.value) : ''}
@@ -4053,6 +4055,10 @@ function TrackValue({
     </Box>
   )
 }
+
+/** The width a step's label needs (9.5px tabular figures), at least 15px */
+const labelWidth = (label: string) =>
+  Math.max(15, Math.ceil(label.length * 6.2) + 4)
 
 function AuraValue({
   store,

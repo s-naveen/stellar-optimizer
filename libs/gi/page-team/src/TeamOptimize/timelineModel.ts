@@ -135,7 +135,9 @@ function resourceTracks(
       else segments.push({ start, end, value, ...(w.text && { text: w.text }) })
     }
     if (segments.every((s) => +s.value === 0)) return []
-    const { owner, name, max, about } = list[list.length - 1]
+    const { owner, name, about } = list[list.length - 1]
+    // (a meter whose scale grows with it, Bond of Life's: its largest)
+    const max = Math.max(...list.map((w) => w.max))
     return [
       {
         key: `resource|${key}`,

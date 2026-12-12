@@ -185,6 +185,7 @@ vi.mock('@genshin-optimizer/engine/energy', () => ({
 }))
 vi.mock('@genshin-optimizer/engine/fight', () => ({
   startsWithoutEnergy: () => false,
+  enemyFreezeImmune: () => false,
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   kqmTeamOverrides: () => ({}),

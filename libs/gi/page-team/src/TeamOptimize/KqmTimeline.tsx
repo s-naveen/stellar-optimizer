@@ -46,7 +46,7 @@ import type { TimelineMoment } from './RotationTimeline'
 import { RotationTimeline } from './RotationTimeline'
 import { STEADY_COUNTED, STEADY_REPEATS } from './RotationTiming'
 import { conditionsKey, publishConditions } from './rotationConditionsStore'
-import { useMemberNames, useSimTeam } from './rotationReplay'
+import { enemyPrint, useMemberNames, useSimTeam } from './rotationReplay'
 import {
   rotationIdOf,
   useAppliedRotation,
@@ -233,6 +233,8 @@ export function KqmTimeline({
   }, [isKqm, overrides, database, teamId, rosterKey, condsSig])
   const simInputsRef = useRef({ team, names, timing, frameData, burstEvery })
   simInputsRef.current = { team, names, timing, frameData, burstEvery }
+  // (the tab's enemy as the replay plays on it: freezing, innate aura, members' HP at the start)
+  const enemy = enemyPrint(useTeam(teamId), isKqm)
   const simKey = useMemo(
     () =>
       applied.trim()
@@ -249,6 +251,7 @@ export function KqmTimeline({
             condsSig,
             teamId,
             gender,
+            enemy,
           ])
         : '',
     [
@@ -264,6 +267,7 @@ export function KqmTimeline({
       condsSig,
       teamId,
       gender,
+      enemy,
     ]
   )
   // (a heavy team's sampled play can take seconds: yield between samples so clicks and saves paint
