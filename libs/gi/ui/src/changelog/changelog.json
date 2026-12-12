@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.80.0",
+    "date": "2026-12-12",
+    "new": [
+      "Rotation timelines show reactions: a hit that triggered Vaporize, Melt, Spread or Aggravate gets a thin ring in the reaction's colour, and reaction damage (Overloaded, Swirl, Electro-Charged and more) is marked under whoever set it off.",
+      "Reaction chips above the timeline count each reaction; click one to pick it out on the timeline.",
+      "A Reactions section under the timeline shows each reaction's count and damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack's hits reacted and why the others didn't.",
+      "The detailed timeline adds a Reactions row beside the enemy's auras."
+    ],
+    "fixed": [
+      "Timeline: infused Normal Attacks show their element's colour instead of Physical."
+    ]
+  },
+  {
     "version": "1.79.0",
     "date": "2026-12-12",
     "new": [

@@ -4,6 +4,19 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.80.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.80.0) (2026-12-12)
+
+### New
+
+- Rotation timelines show reactions: a hit that triggered Vaporize, Melt, Spread or Aggravate gets a thin ring in the reaction's colour, and reaction damage (Overloaded, Swirl, Electro-Charged and more) is marked under whoever set it off.
+- Reaction chips above the timeline count each reaction; click one to pick it out on the timeline.
+- A Reactions section under the timeline shows each reaction's count and damage, and for Vaporize, Melt, Spread and Aggravate how many of each attack's hits reacted and why the others didn't.
+- The detailed timeline adds a Reactions row beside the enemy's auras.
+
+### Fixed
+
+- Timeline: infused Normal Attacks show their element's colour instead of Physical.
+
 ## [v1.79.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.79.0) (2026-12-12)
 
 ### New
