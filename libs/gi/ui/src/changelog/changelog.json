@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.80.1",
+    "date": "2026-12-12",
+    "improved": [
+      "KQM: runs finish faster on many teams, with the same results."
+    ]
+  },
+  {
     "version": "1.80.0",
     "date": "2026-12-12",
     "new": [
