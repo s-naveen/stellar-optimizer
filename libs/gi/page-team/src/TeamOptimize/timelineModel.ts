@@ -280,55 +280,30 @@ const AMPLIFIED: Record<string, readonly string[]> = {
   spread: ['dendro', 'electro'],
   aggravate: ['electro', 'dendro'],
 }
-/** The reactions that deal damage of their own, by the sim's reaction node */
+/**
+ * The reactions that deal damage of their own, by the sim's reaction node. Not Lunar or Stellar
+ * reactions: in their teams nearly every hit is one, so their hits keep their own hue instead
+ */
 const OWN_DAMAGE: Record<string, readonly string[]> = {
   overloaded: ['pyro', 'electro'],
   superconduct: ['cryo', 'electro'],
   electrocharged: ['electro', 'hydro'],
-  lunarcharged: ['electro', 'hydro'],
   burning: ['pyro', 'dendro'],
   bloom: ['dendro', 'hydro'],
   hyperbloom: ['electro', 'dendro'],
   burgeon: ['pyro', 'dendro'],
-  lunarbloom: ['dendro', 'hydro'],
   shattered: ['cryo', 'geo'],
-  lunarcrystallize: ['geo', 'hydro'],
-  stellarswirl: ['anemo', 'cryo'],
-  stellarconduct: ['electro', 'cryo'],
-}
-/** Reactions whose nodes carry more after their name (Stellar Swirl's vortex detonations) */
-const PREFIXED = [
-  'stellarswirl',
-  'stellarconduct',
-  'lunarcharged',
-  'lunarbloom',
-  'lunarcrystallize',
-]
-/** Members' own hits that deal a reaction's damage, by their tag (they stay the member's marks) */
-const DIRECT: Partial<Record<SimHit['tag'], string>> = {
-  directStellarSwirl: 'stellarswirl',
-  directStellarConduct: 'stellarconduct',
-  directLunarCrystallize: 'lunarcrystallize',
-  reactionLunarCrystallize: 'lunarcrystallize',
 }
 
 /** The reaction a hit is part of: one it amplified, or the reaction's own damage */
 export function hitReaction(
-  hit: Pick<SimHit, 'path' | 'reaction' | 'tag'>
+  hit: Pick<SimHit, 'path' | 'reaction'>
 ): HitReaction | undefined {
   if (hit.reaction)
     return {
       key: hit.reaction,
       palette: hit.reaction,
       elements: AMPLIFIED[hit.reaction] ?? [],
-      own: false,
-    }
-  const direct = DIRECT[hit.tag]
-  if (direct)
-    return {
-      key: direct,
-      palette: direct,
-      elements: OWN_DAMAGE[direct] ?? [],
       own: false,
     }
   if (hit.path[0] !== 'reaction') return undefined
@@ -341,9 +316,10 @@ export function hitReaction(
       elements: ['anemo', swirled],
       own: true,
     }
-  const key = PREFIXED.find((name) => node.startsWith(name)) ?? node
-  const elements = OWN_DAMAGE[key]
-  return elements ? { key, palette: key, elements, own: true } : undefined
+  const elements = OWN_DAMAGE[node]
+  return elements
+    ? { key: node, palette: node, elements, own: true }
+    : undefined
 }
 
 /**

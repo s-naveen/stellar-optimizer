@@ -522,19 +522,25 @@ describe('the reactions on the timeline', () => {
       elements: ['anemo', 'hydro'],
       own: true,
     })
-    // (Stellar Swirl's vortex detonations count as Stellar Swirl)
-    expect(hitReaction(at(['reaction', 'stellarswirl_vortex2']))?.key).toBe(
-      'stellarswirl'
-    )
   })
 
-  it('counts a member’s own Lunar or Stellar hit as its reaction, kept as the member’s mark', () => {
-    expect(
-      hitReaction(at(['skill', 'dmg'], { tag: 'directLunarCrystallize' }))
-    ).toMatchObject({ key: 'lunarcrystallize', own: false })
-    expect(
-      hitReaction(at(['burst', 'dmg'], { tag: 'directStellarConduct' }))
-    ).toMatchObject({ key: 'stellarconduct', own: false })
+  it('leaves Lunar and Stellar damage alone: in their teams nearly every hit is one (player report)', () => {
+    for (const tag of [
+      'directStellarConduct',
+      'directStellarSwirl',
+      'directLunarCrystallize',
+      'reactionLunarCrystallize',
+    ] as const)
+      expect(hitReaction(at(['skill', 'dmg'], { tag }))).toBeUndefined()
+    for (const node of [
+      'stellarswirl',
+      'stellarswirl_vortex2',
+      'stellarconduct',
+      'lunarcharged',
+      'lunarbloom',
+      'lunarcrystallize',
+    ])
+      expect(hitReaction(at(['reaction', node]))).toBeUndefined()
   })
 
   it('none for a plain hit, or a reaction it has no name for', () => {
