@@ -90,19 +90,18 @@ import { LaneColorContext, laneColor, useLaneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion, workingSx } from './motion'
 import {
-  elementColor,
-  glyphSx,
-  ReactionChips,
-  ReactionTag,
-  reactionColor,
-  reactionName,
-} from './ReactionChips'
-import {
   actionName,
   flatActions,
   openerActions,
   seconds,
 } from './RotationTiming'
+import {
+  elementColor,
+  glyphSx,
+  ReactionTag,
+  reactionColor,
+  reactionName,
+} from './reactions'
 import type {
   AuraKey,
   EnergyArrival,
@@ -123,7 +122,6 @@ import {
   measuredRange,
   momentBuffKey,
   onFieldAt,
-  reactionCounts,
   reactionElements,
   stretchDamage,
   timelineTracks,
@@ -698,8 +696,6 @@ export const RotationTimeline = memo(function RotationTimeline({
     }
     return { byMember, hues, diamonds, top, total, cumulative }
   }, [hits, damage, theme, teamData])
-  // the reactions in the rotations shown (the chips), and the one picked out
-  const reactions = useMemo(() => reactionCounts(hits), [hits])
   // the reactions as glyphs for the detailed view: the elements that met, ringed in the reaction's
   // colour, stacked where they would overlap
   const glyphs = useMemo(() => {
@@ -726,10 +722,6 @@ export const RotationTimeline = memo(function RotationTimeline({
       return [{ t: h.t, key: reaction.key, color, halves, row }]
     })
   }, [hits, length, theme])
-  const [reactionPick, setReactionPick] = useState<string>()
-  const picked = reactions.some((r) => r.key === reactionPick)
-    ? reactionPick
-    : undefined
   const figures = !!damage && total > 0
   // where each moment of the strip is in the counted play: its rotation shown there (a single
   // rotation shown of several counted: every one, folded), else before them (a warm-up shown)
@@ -773,16 +765,8 @@ export const RotationTimeline = memo(function RotationTimeline({
   ) => {
     const fade = (color: string | undefined) =>
       color && faint ? alpha(color, 0.6) : color
-    // (a reaction picked out: every other mark fades right back)
-    const tone = (
-      mark: { reaction?: string; faded?: boolean },
-      color: string
-    ) =>
-      picked && mark.reaction !== picked
-        ? alpha(color, 0.12)
-        : mark.faded
-          ? alpha(color, faint ? 0.3 : 0.42)
-          : fade(color)
+    const tone = (mark: { faded?: boolean }, color: string) =>
+      mark.faded ? alpha(color, faint ? 0.3 : 0.42) : fade(color)
     return [...(hues.get(characterKey) ?? [])]
       .filter(([frame]) => frame >= from && frame < to)
       .map(([frame, mark]) => {
@@ -809,7 +793,7 @@ export const RotationTimeline = memo(function RotationTimeline({
         frame: d.t,
         key: d.reaction,
         color: d.color,
-        opacity: picked && d.reaction !== picked ? 0.15 : faint ? 0.75 : 1,
+        opacity: faint ? 0.75 : 1,
       }))
   const idle = useMemo(() => {
     const out = new Map<CharacterKey, (FrameSpan & { names: string[] })[]>()
@@ -1543,7 +1527,6 @@ export const RotationTimeline = memo(function RotationTimeline({
             top: 5 + g.row * 9,
             left: pct(g.t),
             ml: '-3.5px',
-            opacity: picked && g.key !== picked ? 0.15 : 1,
           }}
         />
       ))}
@@ -1665,11 +1648,6 @@ export const RotationTimeline = memo(function RotationTimeline({
             narrow={narrow}
           />
         </Box>
-        <ReactionChips
-          reactions={reactions}
-          pick={picked}
-          onPick={setReactionPick}
-        />
         <Box
           sx={(theme) => ({
             position: 'relative',

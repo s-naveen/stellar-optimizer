@@ -1,13 +1,11 @@
 import type { SimHit } from '@genshin-optimizer/engine/sim'
-import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
-import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
-import { alpha, Box, ButtonBase, Tooltip } from '@mui/material'
+import { alpha, Box } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { AURA_NAME } from './auras'
 import type { AuraKey, HitReaction } from './timelineModel'
 import { amplifiedBy, hitReaction } from './timelineModel'
-import { focusSx, numSx, quickSx, tokens } from './ui'
+import { numSx, tokens } from './ui'
 
 const NAMES: Record<string, string> = {
   vaporize: 'Vaporize',
@@ -54,7 +52,7 @@ export function reactionName(t: TFunction, reaction: HitReaction) {
 
 /**
  * A reaction's glyph: the two elements that met, side by side in a disc, ringed in the reaction's
- * colour (the timeline's mark for a reaction, the chips' and the detailed view's too)
+ * colour (the detailed view's mark for a reaction)
  */
 export const glyphSx = (
   left: string,
@@ -110,115 +108,6 @@ export const reactionColor = (
 ) =>
   (palette as Record<string, { main?: string } | undefined>)[reaction.palette]
     ?.main
-
-/**
- * The reactions in the rotations shown, a chip each: the elements that meet in it, its colour,
- * its name and how many there are. A click picks it out on the timeline, again puts it back.
- */
-export function ReactionChips({
-  reactions,
-  pick,
-  onPick,
-}: {
-  reactions: readonly (HitReaction & { count: number })[]
-  pick?: string
-  onPick: (key: string | undefined) => void
-}) {
-  const { t } = useTranslation('page_team')
-  if (!reactions.length) return null
-  return (
-    <Box
-      role="group"
-      aria-label={t('teamOpt.timeline.reactions', 'Reactions')}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 0.75,
-        mb: 1,
-        // (a phone: one line that scrolls)
-        flexWrap: { xs: 'nowrap', sm: 'wrap' },
-        overflowX: { xs: 'auto', sm: 'visible' },
-        scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': { display: 'none' },
-      }}
-    >
-      {reactions.map((reaction) => {
-        const on = pick === reaction.key
-        const name = reactionName(t, reaction)
-        return (
-          <Tooltip
-            key={reaction.key}
-            arrow
-            describeChild
-            title={
-              on
-                ? t('teamOpt.timeline.reactionShown', {
-                    defaultValue: 'Showing all again',
-                    name,
-                  })
-                : t('teamOpt.timeline.reactionPick', {
-                    defaultValue:
-                      '{{name}} on the timeline: its hits stay, the rest fade',
-                    name,
-                  })
-            }
-          >
-            <ButtonBase
-              aria-pressed={on}
-              onClick={() => onPick(on ? undefined : reaction.key)}
-              sx={(theme) => {
-                const color =
-                  reactionColor(theme.palette, reaction) ??
-                  theme.palette.text.primary
-                return {
-                  flexShrink: 0,
-                  height: 26,
-                  px: 0.75,
-                  gap: 0.6,
-                  borderRadius: tokens.radius.pill,
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  color: 'text.primary',
-                  border: `1px solid ${on ? color : tokens.hairlineStrong}`,
-                  bgcolor: on ? alpha(color, 0.14) : 'transparent',
-                  ...quickSx,
-                  ...focusSx,
-                  '&:hover': {
-                    bgcolor: on ? alpha(color, 0.2) : tokens.hover,
-                  },
-                  '& .swatch': markSwatchSx(theme.palette, reaction, color),
-                }
-              }}
-            >
-              <Box
-                component="span"
-                sx={{ display: 'inline-flex', alignItems: 'center' }}
-              >
-                {reaction.elements.map((element) => (
-                  <ElementIcon
-                    key={element}
-                    ele={element as ElementWithPhyKey}
-                    iconProps={{
-                      sx: { fontSize: 14, color: `${element}.main` },
-                    }}
-                  />
-                ))}
-              </Box>
-              <span className="swatch" />
-              <span>{name}</span>
-              <Box
-                component="span"
-                sx={{ color: 'text.secondary', fontWeight: 600, ...numSx }}
-              >
-                {reaction.count}
-              </Box>
-            </ButtonBase>
-          </Tooltip>
-        )
-      })}
-    </Box>
-  )
-}
 
 /** The reaction a hit amplified, after its name ("Vaporize ×1.5"); none for other hits */
 export function ReactionTag({
