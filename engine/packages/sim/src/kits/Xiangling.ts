@@ -183,8 +183,9 @@ export const kit = defineKit({
           })
         const duration = ctx.constellation('Xiangling') >= 4 ? 14 * 60 : 10 * 60
         ctx.atCharacter('Xiangling', 56, (c) => {
-          for (let d = 0; d <= duration; d += 73)
-            c.hit(d, {
+          const spin = 73 * c.timerScale
+          for (let k = 0; Math.round(k * spin) <= duration; k++)
+            c.hit(Math.round(k * spin), {
               path: ['burst', 'dmgNado'],
               tag: 'burst',
               element: 'pyro',

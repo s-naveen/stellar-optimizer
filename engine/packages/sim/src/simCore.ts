@@ -32,6 +32,7 @@ export function createSimCore(
     sacrificialRandom,
     swapFrames,
     target,
+    timerScale,
   }: {
     /** The rotation picks up Crystallize shards where it says ("PU"), none on their own */
     manualShards: boolean
@@ -47,6 +48,7 @@ export function createSimCore(
     sacrificialRandom: NonNullable<SimulationRequest['sacrificialRandom']>
     swapFrames: NonNullable<SimulationRequest['swapFrames']>
     target: NonNullable<SimulationRequest['target']>
+    timerScale: number
   }
 ) {
   const {
@@ -307,6 +309,7 @@ export function createSimCore(
     },
     target,
     swapFrames,
+    timerScale,
     attackSpeed: attackSpeedAt(t, actor),
     normalAttackSpeed: (continuing) =>
       attackSpeedAt(t, actor) +

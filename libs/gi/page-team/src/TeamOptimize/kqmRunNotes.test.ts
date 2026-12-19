@@ -185,6 +185,11 @@ describe('what a KQM family was run under', () => {
     expect(notes({}, {}, { edits: {} }).join()).not.toMatch(/Player skill/)
   })
 
+  it('says a frame rate other than 60', () => {
+    expect(notes({}, {}, { edits: {}, targetFps: 384 })).toContain('384 FPS')
+    expect(notes({}, {}, { edits: {} }).join()).not.toMatch(/FPS/)
+  })
+
   it('says Mixed when the members have standards of their own', () => {
     expect(notes({ memberStandards: { Anastasya: 'top' } })[0]).toBe(
       'Mixed · Talents 10/10/10'

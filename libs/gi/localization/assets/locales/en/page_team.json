@@ -171,6 +171,14 @@
       "desc": "Team Optimize finds artifacts for the whole team at once, for one rotation of their attacks.",
       "title": "Add the team’s members first"
     },
+    "frameRate": {
+      "help": "The game rounds each frame to whole milliseconds, so some Skills and Bursts tick faster or slower away from 60 FPS. Counted for {{names}} (Xiangling: her Burst only); other effects of the frame rate are not.",
+      "ingame": "{{fps}} FPS in game",
+      "interval": "Tick intervals: {{change}}%",
+      "label": "FPS",
+      "terms": "Unlocking the frame rate with third-party tools is against the game’s terms of service.",
+      "title": "Target frame rate"
+    },
     "hitMode": {
       "avgHit": "Average",
       "critHit": "Crit",

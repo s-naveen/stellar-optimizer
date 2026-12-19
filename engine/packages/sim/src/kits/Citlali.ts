@@ -6,6 +6,7 @@ import {
   normalString,
   shieldMarker,
   templateJump,
+  timerTicks,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/citlali, main as of 2026-11-10. */
@@ -117,11 +118,12 @@ function tryFire(c: SimContext, s: CitlaliState) {
   s.fire = true
   const src = c.now
   s.fireSrc = src
-  // Itzpapa's Frostfall Storm: 59 frames after Opal Fire starts, then every 59 frames while it is on
-  const tick = (c2: SimContext) => {
+  // Itzpapa's Frostfall Storm: 59 frames after Opal Fire starts, then every 59 frames while it is
+  // on. The frame rate changes this interval; whether it changes the points' drain is not measured
+  timerTicks(c, 59, (c2) => {
     const cons = c2.constellation('Citlali')
     settle(s, c2.now, cons >= 6)
-    if (!s.fire || s.fireSrc !== src) return
+    if (!s.fire || s.fireSrc !== src) return false
     c2.hit(0, {
       characterKey: 'Citlali',
       path: ['skill', 'frostfallStormDmg'],
@@ -147,9 +149,8 @@ function tryFire(c: SimContext, s: CitlaliState) {
         label: 'Spiritvessel Skull (C4)',
       })
     }
-    c2.at(59, tick)
-  }
-  c.at(59, tick)
+    return true
+  })
 }
 
 /** Nightsoul points generated now (capped at 100); Opal Fire may start */

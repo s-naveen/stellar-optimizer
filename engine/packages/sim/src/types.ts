@@ -257,10 +257,7 @@ export interface ActionResult {
   frames: number
   /** Actual starts of the individual normal states in a grouped N string. */
   normalStarts?: NormalStateStart[]
-  /**
-   * Frames until a specific next action can start (cancels); swap = the next action is another
-   * member's
-   */
+  /** Frames until a specific next action can start (cancels); swap = into another member */
   framesInto?: Partial<Record<RotationAction['kind'] | 'swap', number>>
   /**
    * A written wait after this action is a walk (Mualani on Sharky in her blessing): it starts at
@@ -306,6 +303,8 @@ export interface SimContext {
   readonly target: { radius: number; distance: number; maxHp?: number }
   /** A swap's frames (gcsim's swap delay) */
   readonly swapFrames: number
+  /** Multiplies the intervals of timers the frame rate changes (`frameRate.ts`; 1 at 60 FPS) */
+  readonly timerScale: number
   /**
    * The enemy's current absorbable aura, in Pyro > Hydro > Electro > Cryo priority. With `player`
    * (an absorb whose area covers the player, gcsim's AbsorbCheck), each element in turn from the

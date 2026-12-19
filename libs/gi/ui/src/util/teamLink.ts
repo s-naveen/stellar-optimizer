@@ -99,6 +99,7 @@ export interface TeamLinkTeamJson {
     rotations?: 'steady' | number
     countOpener?: boolean
     playerSkill?: 'pro' | 'normal' | 'casual'
+    targetFps?: number
   }
   enemy?: {
     level?: number
@@ -199,6 +200,7 @@ export interface TeamLinkTeam {
     rotations?: number
     countOpener?: boolean
     playerSkill?: 'normal' | 'casual'
+    targetFps?: number
   }
   enemy?: Pick<
     Team,
@@ -581,6 +583,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
           'rotations',
           'countOpener',
           'playerSkill',
+          'targetFps',
         ],
         at,
         problems,
@@ -637,6 +640,17 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         ...(countOpener ? { countOpener } : {}),
         ...(skill === 'normal' || skill === 'casual'
           ? { playerSkill: skill }
+          : {}),
+        ...(rotation['targetFps'] !== undefined
+          ? {
+              targetFps: num(
+                rotation['targetFps'],
+                `${at}.targetFps`,
+                30,
+                1000,
+                60
+              ),
+            }
           : {}),
       }
       if (!team.rotation.text) delete team.rotation

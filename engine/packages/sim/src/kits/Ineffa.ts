@@ -6,6 +6,7 @@ import {
   normalString,
   shieldMarker,
   templateJump,
+  timerTicks,
   turretParticles,
 } from './common'
 
@@ -73,9 +74,9 @@ function summonBirgitta(ctx: SimContext, s: IneffaState) {
   const src = ctx.now
   s.birgittaSrc = src
   s.birgittaEnd = src + 20 * 60
-  const discharge = (c: SimContext) => {
+  const discharge = (c: SimContext): boolean => {
     // a later summon (the burst's) ends this chain
-    if (s.birgittaSrc !== src || c.now >= s.birgittaEnd) return
+    if (s.birgittaSrc !== src || c.now >= s.birgittaEnd) return false
     c.hit(0, {
       characterKey: 'Ineffa',
       path: ['skill', 'birgittaDmg'],
@@ -97,9 +98,9 @@ function summonBirgitta(ctx: SimContext, s: IneffaState) {
         element: 'electro',
         label: 'Birgitta (A1, Lunar-Charged)',
       })
-    c.at(119, discharge)
+    return true
   }
-  ctx.at(42, discharge)
+  timerTicks(ctx, 119, discharge, 42)
 }
 
 /** C2's Punishment Edit (a direct Lunar-Charged hit: no element application) */

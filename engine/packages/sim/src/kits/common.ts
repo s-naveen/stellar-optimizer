@@ -23,6 +23,25 @@ export const KQMSIM =
 
 export type Kind = RotationAction['kind'] | 'swap'
 
+/**
+ * Ticks on a timer the frame rate changes, until `tick` returns false: every `interval` frames
+ * (counted at 60 FPS), the first after `first`, which is not scaled (a summon's animation)
+ */
+export function timerTicks(
+  ctx: SimContext,
+  interval: number,
+  tick: (ctx: SimContext) => boolean,
+  first = interval * ctx.timerScale
+) {
+  // (each from the first, so rounding does not add up)
+  const tickAt = (k: number) =>
+    ctx.now + Math.round(first + k * interval * ctx.timerScale)
+  const run = (k: number) => (c: SimContext) => {
+    if (tick(c)) c.at(tickAt(k + 1) - c.now, run(k + 1))
+  }
+  ctx.at(tickAt(0) - ctx.now, run(0))
+}
+
 /** A normal attack string's frames: per hit, its hitmarks and its cancel frames */
 export interface NormalHit {
   hitmarks: number[]

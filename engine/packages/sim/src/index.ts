@@ -14,6 +14,14 @@ export {
   type FrameProfile,
   playedProfile,
 } from './frameProfiles'
+export {
+  FRAME_RATE_KITS,
+  ingameFps,
+  MAX_TARGET_FPS,
+  MIN_TARGET_FPS,
+  timerScale,
+  withTargetFps,
+} from './frameRate'
 export { type FrameTrace, frameBaseKey, frameResult } from './frameTrace'
 export { isFrostbreathReaction } from './frostbreath'
 export type { GcsimConversion, GcsimNote } from './gcsimRotation'

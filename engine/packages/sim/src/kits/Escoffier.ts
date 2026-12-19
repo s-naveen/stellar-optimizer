@@ -145,12 +145,14 @@ export const kit = defineKit({
           label: 'Low-Temperature Cooking',
         })
         a4(ctx, SKILL_HIT)
-        // Cold Storage Mode: a Parfait every 58.5 frames (21 ticks); a new cast stops the old ones
+        // Cold Storage Mode: a Parfait every 58.5 frames (21 ticks at 60 FPS); a new cast stops the old ones
         const cast = ctx.now
         s.cast = cast
         s.coldEnd = cast + COLD_DUR
-        for (let k = 0; k < TICKS; k++)
-          ctx.at(TICK_FIRST + Math.ceil(TICK_INTERVAL * k), (c2) => {
+        const tickAt = (k: number) =>
+          TICK_FIRST + Math.ceil(TICK_INTERVAL * ctx.timerScale * k)
+        for (let k = 0; tickAt(k) <= COLD_DUR; k++)
+          ctx.at(tickAt(k), (c2) => {
             if (s.cast !== cast) return
             c2.hit(TRAVEL, {
               path: ['skill', 'parfaitDmg'],
