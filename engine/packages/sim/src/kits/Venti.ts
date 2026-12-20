@@ -8,6 +8,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  timerTicks,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/venti, main as of 2026-11-10. */
@@ -274,7 +275,7 @@ export const kit = defineKit({
         // tick's Mult after queuing the current one); the first tick has none
         let hexNext = 'off'
         const tick = (c: SimContext) => {
-          if (token !== s.token || c.now >= s.burstEnd) return
+          if (token !== s.token || c.now >= s.burstEnd) return false
           const hexNow = hexNext
           hexNext = c.characterFrame('Venti') < s.swirlEnd ? 'on' : 'off'
           c.hit(0, {
@@ -294,9 +295,9 @@ export const kit = defineKit({
               },
             ],
           })
-          c.at(24, tick)
+          return true
         }
-        ctx.at(106, tick)
+        timerTicks(ctx, 24, tick, 106)
         s.absorbed = undefined
         // A4: as it ends, 15 Energy to each member of the absorbed element (Venti's own 15 is the
         // ER calculator's Burst discount)
@@ -319,8 +320,10 @@ export const kit = defineKit({
             return
           }
           s.absorbed = element
-          const absorbed = (at: SimContext, left: number) => {
-            if (token !== s.token) return
+          // (16 ticks at 60 FPS, over the same time at any frame rate)
+          let ticks = 0
+          const absorbed = (at: SimContext) => {
+            if (token !== s.token) return false
             at.hit(0, {
               path: ['burst', 'absorb'],
               tag: 'burst',
@@ -344,10 +347,12 @@ export const kit = defineKit({
                 },
               ],
             })
-            if (left + s.extraAbsorbedTicks > 0)
-              at.at(24, (next) => absorbed(next, left - 1))
+            return (
+              ++ticks <=
+              Math.floor((15 + s.extraAbsorbedTicks) / at.timerScale + 1e-9)
+            )
           }
-          absorbed(c, 15)
+          if (absorbed(c)) timerTicks(c, 24, absorbed)
         }
         ctx.at(178, (c) => check(c, 0))
         // C6: the enemy's Anemo RES -20% while it takes the ticks' damage (and 10 s after the last)

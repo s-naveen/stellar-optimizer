@@ -8,6 +8,7 @@ import {
   normalString,
   particleMarker,
   templateJump,
+  timerTicks,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/chevreuse, main as of 2026-11-10. */
@@ -100,10 +101,10 @@ function startHealing(ctx: SimContext, s: ChevreuseState, c6: boolean) {
   s.healChain = true
   const id = ++s.healId
   const tick = (c: SimContext) => {
-    if (id !== s.healId) return
+    if (id !== s.healId) return false
     if (c.now > s.healEnd) {
       s.healChain = false
-      return
+      return false
     }
     c.hit(0, {
       path: ['_heal', 'skill', 'heal'],
@@ -113,9 +114,9 @@ function startHealing(ctx: SimContext, s: ChevreuseState, c6: boolean) {
       label: 'Short-Range Rapid Interdiction Fire (Heal)',
     })
     if (c6) c6Stack(c)
-    c.at(2 * 60, tick)
+    return true
   }
-  ctx.at(2 * 60, tick)
+  timerTicks(ctx, 2 * 60, tick)
 }
 
 export const kit = defineKit({

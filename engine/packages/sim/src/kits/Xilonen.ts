@@ -102,6 +102,8 @@ interface Nightsoul {
   at: number
   /** The 9 s (or 13 s) timer's end */
   timerEnd: number
+  /** Points drained a second (the frame rate changes it, not the timer) */
+  drain: number
 }
 
 interface XilonenState {
@@ -128,11 +130,11 @@ interface XilonenState {
 
 /** Points left at frame t (no drain before `at`, which C6 moves later to pause it) */
 const pointsAt = (ns: Nightsoul, t: number, mul: number) =>
-  Math.max(0, ns.points - (Math.max(0, t - ns.at) / 60) * nsDrain * mul)
+  Math.max(0, ns.points - (Math.max(0, t - ns.at) / 60) * ns.drain * mul)
 
 /** When Nightsoul ends: the timer, or the points run out */
 const nsEndAt = (ns: Nightsoul, mul: number) =>
-  Math.min(ns.timerEnd, ns.at + (ns.points / (nsDrain * mul)) * 60)
+  Math.min(ns.timerEnd, ns.at + (ns.points / (ns.drain * mul)) * 60)
 
 const nsActive = (s: XilonenState, t: number, c: number) =>
   s.ns !== undefined && t < nsEndAt(s.ns, nsMul(c))
@@ -434,6 +436,7 @@ export const kit = defineKit({
           points: nsStartPoints,
           at: ctx.now,
           timerEnd: ctx.now + nsTimer(c),
+          drain: nsDrain / ctx.timerScale,
         }
         s.entry++
         s.shredCover = -1

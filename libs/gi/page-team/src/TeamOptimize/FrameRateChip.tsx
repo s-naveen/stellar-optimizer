@@ -1,8 +1,9 @@
 import {
-  FRAME_RATE_KITS,
+  FRAME_BREAKPOINTS,
   ingameFps,
   MAX_TARGET_FPS,
   MIN_TARGET_FPS,
+  timerKind,
   timerScale,
   withTargetFps,
 } from '@genshin-optimizer/engine/sim'
@@ -14,8 +15,6 @@ import { FramesInput, type RotationTimingSettings } from './RotationTiming'
 import { type } from './ui'
 
 const DEFAULT_FPS = 60
-/** The targets with the shortest tick intervals around them (just under a timer breakpoint) */
-const FAST_TARGETS = [116, 151, 217, 277, 384]
 
 /** The target frame rate: it changes how often some characters' Skills and Bursts tick */
 export function FrameRateChip({
@@ -31,6 +30,17 @@ export function FrameRateChip({
   const edited = timing.targetFps !== undefined
   const change = (timerScale(target) - 1) * 100
   const label = t('teamOpt.frameRate.label', 'FPS')
+  const kind = timerKind(target)
+  const kinds = {
+    fast: t('teamOpt.frameRate.fast', 'Fast frames'),
+    neutral: t('teamOpt.frameRate.neutral', 'Neutral frames'),
+    slow: t('teamOpt.frameRate.slow', 'Slow frames'),
+  }
+  const presets = [
+    { name: kinds.neutral, targets: [DEFAULT_FPS] },
+    { name: kinds.fast, targets: FRAME_BREAKPOINTS.map((b) => b.fast) },
+    { name: kinds.slow, targets: FRAME_BREAKPOINTS.map((b) => b.slow) },
+  ]
   const title = t('teamOpt.frameRate.title', 'Target frame rate')
   const set = (fps: number) => setTiming(withTargetFps(timing, fps))
   return (
@@ -69,34 +79,37 @@ export function FrameRateChip({
             fps: ingameFps(target).toFixed(1),
           })}
         />
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1 }}>
-          {[DEFAULT_FPS, ...FAST_TARGETS].map((fps) => (
-            <Button
-              key={fps}
-              size="small"
-              color={fps === target ? 'primary' : 'inherit'}
-              aria-pressed={fps === target}
-              onClick={() => set(fps)}
-              sx={{ minWidth: 0, px: 1 }}
-            >
-              {fps}
-            </Button>
-          ))}
-        </Box>
+        {presets.map(({ name, targets }) => (
+          <Box key={name} role="group" aria-label={name} sx={{ mt: 1 }}>
+            <Typography sx={type.label}>{name}</Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+              {targets.map((fps) => (
+                <Button
+                  key={fps}
+                  size="small"
+                  color={fps === target ? 'primary' : 'inherit'}
+                  aria-pressed={fps === target}
+                  onClick={() => set(fps)}
+                  sx={{ minWidth: 0, px: 0.75 }}
+                >
+                  {fps}
+                </Button>
+              ))}
+            </Box>
+          </Box>
+        ))}
         <Typography sx={{ ...type.label, mt: 1 }}>
           {t('teamOpt.frameRate.interval', {
-            defaultValue: 'Tick intervals: {{change}}%',
+            defaultValue: '{{kind}}. Tick intervals: {{change}}%',
+            kind: kinds[kind],
             change: `${change > 0 ? '+' : ''}${change.toFixed(1)}`,
           })}
         </Typography>
         <Typography sx={{ ...type.label, mt: 1 }}>
-          {t('teamOpt.frameRate.help', {
-            defaultValue:
-              'The game rounds each frame to whole milliseconds, so some Skills and Bursts tick faster or slower away from 60 FPS. Counted for {{names}} (Xiangling: her Burst only); other effects of the frame rate are not.',
-            names: FRAME_RATE_KITS.map((k) =>
-              t(`charNames_gen:${k}`, { defaultValue: k })
-            ).join(', '),
-          })}
+          {t(
+            'teamOpt.frameRate.help',
+            'The game rounds each frame to whole milliseconds, so timers run ahead on fast frames and behind on slow ones: the tick intervals of Skills and Bursts, energies that drain or fill, and some reactions. 1 FPS can turn one into the other. The rotation’s notes name the members it changes; action speed and hitlag are not counted.'
+          )}
         </Typography>
         <Typography sx={{ ...type.label, mt: 1 }}>
           {t(

@@ -172,6 +172,10 @@ runs scheduled events and rechecks until the channel ends. Action listeners run 
   `cooldown` result still applies after `act`.
 - **Party infusions**: `ctx.infuse(element, delay, duration)` (on-field Sword/Claymore/Polearm
   users' Physical normal/charged/plunge hits).
+- **Frame rate**: a periodic effect the game's timer drives uses `timerTicks` in `common.ts` (or
+  `timerGap` for a chain of its own), and an energy's drain or a duration `ctx.timerScale`, 1 at
+  60 FPS. Scale only what a source measured; list the kit in `FRAME_RATE_KITS` (`src/frameRate.ts`)
+  and add its case to `tests/play/frameRate.test.ts`.
 - **ICD**: `icd` is the gcsim ICD tag (hits of one tag share a counter); `icdGroup` the gcsim group
   name from `src/icdGroups.ts` when it is not the default.
 - **Lunar/Stellar direct damage**: a kit's own "considered Lunar-Charged/-Bloom/-Crystallize or

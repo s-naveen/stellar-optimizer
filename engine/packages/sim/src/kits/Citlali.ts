@@ -118,8 +118,7 @@ function tryFire(c: SimContext, s: CitlaliState) {
   s.fire = true
   const src = c.now
   s.fireSrc = src
-  // Itzpapa's Frostfall Storm: 59 frames after Opal Fire starts, then every 59 frames while it is
-  // on. The frame rate changes this interval; whether it changes the points' drain is not measured
+  // Itzpapa's Frostfall Storm: 59 frames after Opal Fire starts, then every 59 frames while it is on
   timerTicks(c, 59, (c2) => {
     const cons = c2.constellation('Citlali')
     settle(s, c2.now, cons >= 6)
@@ -138,7 +137,7 @@ function tryFire(c: SimContext, s: CitlaliState) {
     if (cons >= 4 && c2.now >= s.c4Ready) {
       s.c4Ready = c2.now + 8 * 60
       gain(c2, s, 16)
-      c2.hit(57, {
+      c2.hit(Math.round(57 * c2.timerScale), {
         characterKey: 'Citlali',
         path: ['constellation4', 'dmg'],
         tag: 'other',
@@ -291,7 +290,9 @@ export const kit = defineKit({
         ctx.at(115, (c2) => gain(c2, s, 24))
         // One Spiritvessel Skull (one target assumed; gcsim makes up to 3 for 3 enemies in range).
         // Its delay is random: 87 to 117 frames after the Ice Storm (sampled rotations)
-        const skullAt = 118 + 87 + Math.floor(ctx.random() * 31)
+        const skullAt =
+          118 +
+          Math.round((87 + Math.floor(ctx.random() * 31)) * ctx.timerScale)
         ctx.at(skullAt, (c2) => gain(c2, s, 3))
         ctx.hit(skullAt, {
           path: ['burst', 'skullDmg'],

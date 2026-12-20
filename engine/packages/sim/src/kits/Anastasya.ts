@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  timerGap,
   warnHeldPress,
 } from './common'
 
@@ -276,7 +277,7 @@ const CROWN_FIRST = 120 + 24
 const CROWN_PERIOD = 120
 const CROWN_SECOND = 6
 const CROWN_BURST = 12
-function crown(c: SimContext, s: State, id: number) {
+function crown(c: SimContext, s: State, id: number, k = 0) {
   if (s.skillId !== id || c.now >= s.skillEnd) return
   sync(c, s)
   c.hit(0, {
@@ -307,7 +308,7 @@ function crown(c: SimContext, s: State, id: number) {
         stellar(c3, 'burst', 'crown', 'Burst Crown')
       })
   })
-  c.at(CROWN_PERIOD, (c2) => crown(c2, s, id))
+  c.at(timerGap(c, CROWN_PERIOD, k), (c2) => crown(c2, s, id, k + 1))
 }
 function triumph(c: SimContext, s: State): ActionResult {
   s.triumphUntil = -1

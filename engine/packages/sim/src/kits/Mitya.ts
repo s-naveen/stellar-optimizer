@@ -180,7 +180,8 @@ function gainTick(c: SimContext, s: State) {
     return
   }
   addPrism(c, s)
-  c.at(90, (c2) => gainTick(c2, s))
+  // (a Beacon every 1.5 s; the frame rate changes it)
+  c.at(Math.round(90 * c.timerScale), (c2) => gainTick(c2, s))
 }
 export const kit = defineKit({
   sampled: (constellation) => constellation >= 6,

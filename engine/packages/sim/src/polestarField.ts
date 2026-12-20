@@ -4,6 +4,9 @@ import type { ReactionOptions } from './reactionTables'
 import { polestarBonus } from './reactionTables'
 import type { SimContext } from './types'
 
+/** The stacks' 4 s, 60% on the frame rate's timer: fits lego102lego's times at 217 to 387 FPS */
+const refresh = (c: SimContext) => Math.round(240 * (0.4 + 0.6 * c.timerScale))
+
 /** Stellar-Conduct's Polestar Field: its stacks every 4 s and their record */
 export function createPolestarField(
   core: ReactionCore,
@@ -22,13 +25,21 @@ export function createPolestarField(
       polestarRecord + members.reduce((n, m) => n + (polestarBonus[m] ?? 0), 0)
     )
     polestarRecord = 0
-    ctx.buff('team', ['reaction', 'polestarStacks'], `${stacks}`, 0, 241, {
-      hitlag: 'recipient',
-    })
-    ctx.buff('team', ['reaction', 'oppInsidePole'], 'on', 0, 241, {
+    const every = refresh(ctx)
+    ctx.buff(
+      'team',
+      ['reaction', 'polestarStacks'],
+      `${stacks}`,
+      0,
+      every + 1,
+      {
+        hitlag: 'recipient',
+      }
+    )
+    ctx.buff('team', ['reaction', 'oppInsidePole'], 'on', 0, every + 1, {
       hitlag: 'enemy',
     })
-    ctx.at(240, (c) => polestarThink(c, id))
+    ctx.at(every, (c) => polestarThink(c, id))
   }
   /** The field lasts until `until` at least, starting it when none is up */
   const holdField = (ctx: SimContext, until: number) => {

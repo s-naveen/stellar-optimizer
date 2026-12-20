@@ -181,7 +181,8 @@ export const kit = defineKit({
         clock: 'Yelan',
         active: (c) => c.now < s.burstEnd,
         fire: (c) => throwWave(c, s),
-        icd: 60,
+        icd: Math.round(60 * ctx.timerScale),
+        every: Math.round(60 * ctx.timerScale),
       },
       normalStarts
     )

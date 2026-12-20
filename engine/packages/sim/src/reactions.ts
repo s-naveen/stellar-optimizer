@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { createDendroCores } from './dendroCores'
+import { burningGap, lunarChargedIcd } from './frameRate'
 import { createMoondriftReactions } from './moondriftReactions'
 import { createPolestarField } from './polestarField'
 import { createReactionCore } from './reactionCore'
@@ -166,7 +167,7 @@ export function elementalReactions({
       removeMod('burningFuel')
     }
   }
-  const burningTick = (ctx: SimContext, src: number, counter: number) => {
+  const burningTick = (src: number, counter: number) => (ctx: SimContext) => {
     // (the auras decayed to now first, as Electro-Charged's tick does: a stale gauge kept burning)
     advance(ctx.now)
     if (burningTickSrc !== src) return
@@ -178,7 +179,7 @@ export function elementalReactions({
         icd: 'BurningDamage',
         icdGroup: 'Burning',
       })
-    ctx.atEnemy(15, (c) => burningTick(c, src, counter + 1))
+    ctx.atEnemy(burningGap(ctx, counter), burningTick(src, counter + 1))
   }
 
   // Electro-Charged
@@ -239,7 +240,7 @@ export function elementalReactions({
       aura('hydro') > ZERO &&
       lcOwner
     ) {
-      lcIcdUntil = ctx.now + 120
+      lcIcdUntil = ctx.now + lunarChargedIcd(ctx)
       const contributors = members.filter(
         (m) =>
           (dur.hydro.get(m) ?? 0) > ZERO || (dur.electro.get(m) ?? 0) > ZERO
@@ -433,8 +434,7 @@ export function elementalReactions({
       a.reacted = true
       if (burningTickSrc === -1) {
         burningTickSrc = ctx.now
-        const src = burningTickSrc
-        ctx.atEnemy(15, (c) => burningTick(c, src, 1))
+        ctx.atEnemy(burningGap(ctx, 0), burningTick(ctx.now, 1))
       }
       return
     }
@@ -448,7 +448,7 @@ export function elementalReactions({
       const end = ctx.now + 149
       ctx.at(1, () => {
         dewAt(ctx.now + 1)
-        openDew(end)
+        openDew(end, ctx.timerScale)
       })
     } else mark(ctx, owner, 'bloom')
     addCore(ctx, owner)

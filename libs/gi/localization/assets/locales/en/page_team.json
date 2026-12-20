@@ -172,10 +172,13 @@
       "title": "Add the team’s members first"
     },
     "frameRate": {
-      "help": "The game rounds each frame to whole milliseconds, so some Skills and Bursts tick faster or slower away from 60 FPS. Counted for {{names}} (Xiangling: her Burst only); other effects of the frame rate are not.",
+      "fast": "Fast frames",
+      "help": "The game rounds each frame to whole milliseconds, so timers run ahead on fast frames and behind on slow ones: the tick intervals of Skills and Bursts, energies that drain or fill, and some reactions. 1 FPS can turn one into the other. The rotation’s notes name the members it changes; action speed and hitlag are not counted.",
       "ingame": "{{fps}} FPS in game",
-      "interval": "Tick intervals: {{change}}%",
+      "interval": "{{kind}}. Tick intervals: {{change}}%",
       "label": "FPS",
+      "neutral": "Neutral frames",
+      "slow": "Slow frames",
       "terms": "Unlocking the frame rate with third-party tools is against the game’s terms of service.",
       "title": "Target frame rate"
     },

@@ -13,6 +13,8 @@ const POINTS_MAX = 60
 const A4_DURATION = 20 * 60
 
 interface MualaniState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** Nightsoul's Blessing is on */
   blessing: boolean
   /** Its points as of frame `at` */
@@ -180,7 +182,11 @@ function lastBiteSurging(
   let start = 0
   let surging = false
   for (let i = 0; i < count; i++) {
-    if (i > 0 && s.points - (ctx.now + start - s.at) / DRAIN <= 0) break
+    if (
+      i > 0 &&
+      s.points - (ctx.now + start - s.at) / (DRAIN * s.timerScale) <= 0
+    )
+      break
     const stacks = momentum
     momentum = 0
     if (stacks >= 3 && a1Count < 2) {
@@ -196,7 +202,7 @@ function lastBiteSurging(
 /** Bring the blessing's points up to frame `t` */
 function settle(s: MualaniState, t: number) {
   if (!s.blessing || t <= s.at) return
-  s.points -= (t - s.at) / DRAIN
+  s.points -= (t - s.at) / (DRAIN * s.timerScale)
   s.at = t
   if (s.points <= 0) endBlessing(s)
 }
@@ -212,7 +218,10 @@ function endBlessing(s: MualaniState) {
  * points run out or (approximated) when Mualani swaps out right after this action (`swapAt`)
  */
 function skillCd(s: MualaniState, now: number, swapAt: number) {
-  const end = Math.min(s.at + s.points * DRAIN, now + swapAt)
+  const end = Math.min(
+    s.at + Math.ceil(s.points * DRAIN * s.timerScale - 1e-6),
+    now + swapAt
+  )
   return { key: 'skill', frames: end + 6 * 60 - now }
 }
 
@@ -246,7 +255,10 @@ function bites(ctx: SimContext, s: MualaniState, count: number): ActionResult {
   let last = biteTiming(0)
   for (let i = 0; i < count; i++) {
     // the blessing ran out before this bite: the rest of the string is not modelled
-    if (i > 0 && s.points - (ctx.now + start - s.at) / DRAIN <= 0) {
+    if (
+      i > 0 &&
+      s.points - (ctx.now + start - s.at) / (DRAIN * s.timerScale) <= 0
+    ) {
       ctx.note(
         "Mualani: Nightsoul's Blessing ran out mid-string: the remaining bites are not modelled"
       )
@@ -339,7 +351,11 @@ export const kit = defineKit({
         "While she surfs in Nightsoul's Blessing: +1 every 0.7 s (3 at most); her Sharky's Bite spends it all.",
     },
   ],
+  onStart(ctx, s: MualaniState) {
+    s.timerScale = ctx.timerScale
+  },
   init: (): MualaniState => ({
+    timerScale: 1,
     blessing: false,
     points: 0,
     at: 0,
@@ -545,7 +561,11 @@ export const kit = defineKit({
   onWait(ctx, s: MualaniState, frames) {
     settle(s, ctx.now)
     if (!s.blessing) return
-    surf(s, ctx.now, Math.min(ctx.now + frames, s.at + s.points * DRAIN))
+    surf(
+      s,
+      ctx.now,
+      Math.min(ctx.now + frames, s.at + s.points * DRAIN * s.timerScale)
+    )
     resetSkillCd(ctx, skillCd(s, ctx.now, frames))
   },
   onSwapOut(ctx, s: MualaniState) {

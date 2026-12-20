@@ -131,8 +131,11 @@ export const kit = defineKit({
       }
       case 'skill': {
         // Guoba's flames: the first at frame 126, then every 100 frames while it lasts, all with
-        // the stats Guoba snapshotted when it appeared (frame 13)
-        for (const t of [126, 226, 326, 426]) {
+        // the stats Guoba snapshotted when it appeared (frame 13); it lasts 438
+        const flameAt = (k: number) =>
+          126 + Math.round(100 * k * ctx.timerScale)
+        for (let k = 0; flameAt(k) < 13 + 438; k++) {
+          const t = flameAt(k)
           ctx.hit(t, {
             path: ['skill', 'press'],
             tag: 'skill',

@@ -20,8 +20,14 @@ export function swapEffects(
   if (ctx && g.autoShards) g.pickUp(ctx)
   // Thrilling Tales of Dragon Slayers: the wielder's swap-out gives the incoming member
   // its ATK for 10 s. The 20 s cooldown runs on the holder's clock (gcsim).
+  // (the frame rate moves its 1 s check: 20.86 s at 384 FPS, 21.26 at 385, lego102lego)
+  const ttdsCooldown = 1200 + Math.round(60 * ((ctx?.timerScale ?? 1) - 1))
   const ttds = g.triedGear(from, 'ThrillingTalesOfDragonSlayers')
-  if (ctx && ttds && g.ready(`ttds.${from}`, ctx.characterFrame(from), 1200))
+  if (
+    ctx &&
+    ttds &&
+    g.ready(`ttds.${from}`, ctx.characterFrame(from), ttdsCooldown)
+  )
     ctx.buff(
       from,
       ['ThrillingTalesOfDragonSlayers', 'Heritage'],

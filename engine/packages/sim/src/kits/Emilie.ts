@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  timerTicks,
   turretParticles,
   turretReady,
 } from './common'
@@ -168,7 +169,7 @@ function spawnCase(
   }
   // (the case's attacks, scents and collection are character tasks: Emilie's hitlag delays them)
   const tick = (c: SimContext) => {
-    if (gen !== s.gen || c.now > s.caseEnd) return
+    if (gen !== s.gen || c.now > s.caseEnd) return false
     for (const delay of s.level === 2 ? [5, 23] : [5]) {
       c.hit(delay, {
         path: ['skill', s.level === 2 ? 'level2Dmg' : 'level1Dmg'],
@@ -182,10 +183,13 @@ function spawnCase(
       caseParticle(c, s, delay)
     }
     collect(c)
-    c.atCharacter('Emilie', 90, tick)
+    return true
   }
   ctx.atCharacter('Emilie', 30, scent)
-  ctx.atCharacter('Emilie', 90, tick)
+  // (the frame rate changes the attacks' interval; the scents' is not measured)
+  timerTicks(ctx, 90, tick, undefined, (at, delay, fn) =>
+    at.atCharacter('Emilie', delay, fn)
+  )
 }
 
 export const kit = defineKit({

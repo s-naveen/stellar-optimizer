@@ -8,6 +8,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  timerTicks,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/hutao, main as of 2026-11-10. */
@@ -253,7 +254,9 @@ const chargedEnemyHitlag = (ctx: SimContext, delay: number) =>
 function applyBB(c: SimContext, s: HuTaoState) {
   if (!s.bbLive) {
     s.bbSrc = c.now
-    c.atEnemy(BB_INTERVAL, bbTick(s, c.now))
+    timerTicks(c, BB_INTERVAL, bbTick(s, c.now), undefined, (at, delay, fn) =>
+      at.atEnemy(delay, fn)
+    )
   }
   s.bbLive = true
   const version = ++s.bbVersion
@@ -263,7 +266,7 @@ function applyBB(c: SimContext, s: HuTaoState) {
 }
 
 const bbTick = (s: HuTaoState, src: number) => (c: SimContext) => {
-  if (src !== s.bbSrc || !s.bbLive) return
+  if (src !== s.bbSrc || !s.bbLive) return false
   c.hit(
     0,
     inStanceHit(
@@ -280,7 +283,7 @@ const bbTick = (s: HuTaoState, src: number) => (c: SimContext) => {
       inStance(s, c.now)
     )
   )
-  c.atEnemy(BB_INTERVAL, bbTick(s, src))
+  return true
 }
 
 /** The stance ends (by time: A1 is given now, unless a swap already ended it) */
@@ -514,7 +517,8 @@ export const kit = defineKit({
           high &&
           previous?.kind === 'jump' &&
           ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
-            ? airbornePlunge('polearm', 'high') - airbornePlunge('polearm', 'low')
+            ? airbornePlunge('polearm', 'high') -
+              airbornePlunge('polearm', 'low')
             : 0
         const element = stanceNow ? 'pyro' : 'physical'
         const mode = stanceNow ? ' (Paramita Papilio)' : ''

@@ -100,7 +100,9 @@ export function createSimCore(
           ? t
           : key === 'constellation'
             ? constellation
-            : Reflect.get((full ??= ctxAt(t, actor)), key),
+            : key === 'timerScale'
+              ? timerScale
+              : Reflect.get((full ??= ctxAt(t, actor)), key),
     })
   }
   /** Whether a member is in their own Nightsoul's Blessing (their kit's state, else its windows) */

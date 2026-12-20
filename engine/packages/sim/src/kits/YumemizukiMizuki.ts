@@ -1,7 +1,7 @@
 import type { RotationAction } from '../parse'
 import type { ActionResult, SimContext, SimHit, SimSnapshot } from '../types'
 import { defineKit } from '../types'
-import { flatEnergy, GCSIM, templateJump } from './common'
+import { flatEnergy, GCSIM, templateJump, timerGap } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/mizuki, main as of 2026-11-10. */
 
@@ -119,6 +119,8 @@ interface MizukiState {
   c1On: boolean
   /** The current action's animation end (gcsim's AnimationLength): a CA before it skips windup */
   animEnd: number
+  /** Clouds launched in this Dreamdrifter */
+  clouds: number
   /** The clouds' stats, snapshotted at the activation (gcsim's cloudSnap) */
   cloudSnapshot?: NonNullable<SimHit['statSnapshots']>
 }
@@ -219,7 +221,10 @@ function cloud(c: SimContext, s: MizukiState, src: number) {
         ],
       })
   })
-  c.atCharacter('YumemizukiMizuki', CLOUD_INTERVAL, (c2) => cloud(c2, s, src))
+  // (each cloud from the first one's time, so rounding does not add up)
+  const n = s.clouds++
+  const gap = timerGap(c, CLOUD_INTERVAL, n)
+  c.atCharacter('YumemizukiMizuki', gap, (c2) => cloud(c2, s, src))
 }
 
 /** C1: the debuff on the enemies, every 3.5 s while the Dreamdrifter lasts */
@@ -249,6 +254,7 @@ export const kit = defineKit({
     c1Gen: 0,
     c1On: false,
     animEnd: -1,
+    clouds: 0,
   }),
   onStart(ctx) {
     // Revelation (Vast Be the Dream) is on, as gcsim's default
@@ -308,7 +314,8 @@ export const kit = defineKit({
       }
       // Revelation: her Swirl on the field enhances her next cloud
       if (hit.onField === 'YumemizukiMizuki' && hit.t >= s.revelationIcdUntil) {
-        s.revelationIcdUntil = hit.t + REVELATION_ICD
+        s.revelationIcdUntil =
+          hit.t + Math.round(REVELATION_ICD * ctx.timerScale)
         s.revelation = true
       }
       return
@@ -462,6 +469,7 @@ function act(
       s.dreamEnd = ctx.now + DREAM
       s.outOfRangeUntil = -1
       s.a1Left = A1_MAX
+      s.clouds = 0
       s.revelation = false
       setDream(ctx, true)
       ctx.at(DREAM, (c2) => dreamTimer(c2, s, src))

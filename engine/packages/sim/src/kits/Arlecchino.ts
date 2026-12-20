@@ -149,6 +149,9 @@ function absorbDirective(c: SimContext, s: ArleState) {
   }
 }
 
+/** The frames between a directive's ticks: 5 s */
+const directiveGap = (c: SimContext) => Math.round(300 * c.timerScale)
+
 /** One Blood-Debt Directive tick (every 5 s, `count` left) while the directive from `src` stands */
 function directiveTick(
   c: SimContext,
@@ -165,7 +168,8 @@ function directiveTick(
     icd: 'arlecchinoElementalArt',
     label: 'Blood-Debt Directive',
   })
-  if (count > 1) c.at(300, (c2) => directiveTick(c2, s, src, count - 1))
+  if (count > 1)
+    c.at(directiveGap(c), (c2) => directiveTick(c2, s, src, count - 1))
 }
 
 export const kit = defineKit({
@@ -278,7 +282,7 @@ export const kit = defineKit({
         ctx.at(38, (c2) => {
           const src = c2.now
           s.directive = src
-          c2.at(300, (c3) => directiveTick(c3, s, src, 2))
+          c2.at(directiveGap(c2), (c3) => directiveTick(c3, s, src, 2))
         })
         // the Skill's debt limit (1.45 Max HP, 35 s) starts at 39
         ctx.at(39, (c2) => {

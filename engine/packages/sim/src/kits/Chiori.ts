@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  timerTicks,
   turretParticles,
   turretReady,
   warnHeldPress,
@@ -113,7 +114,7 @@ function tamoto(
 ) {
   const end = ctx.now + TAMOTO_LIFE
   const tick = (c: SimContext) => {
-    if (!alive() || c.now >= end) return
+    if (!alive() || c.now >= end) return false
     c.hit(5, skillHit(['skill', 'turretDmg'], label))
     // its particles: 1, or 2 at a 20% chance, 3 s ICD on Chiori's clock (kqmsim particleCB; the
     // Tamotos share it)
@@ -121,9 +122,9 @@ function tamoto(
       if (turretReady(s.particles, 'tamoto', c2.characterFrame('Chiori'), 180))
         turretParticles(c2, 0, 1.2, 'Chiori')
     })
-    c.at(TAMOTO_INTERVAL, tick)
+    return true
   }
-  ctx.at(first, tick)
+  timerTicks(ctx, TAMOTO_INTERVAL, tick, first)
 }
 
 /** The additional Tamoto (a Geo construct nearby, or C1): it replaces an older one */

@@ -114,6 +114,10 @@ const FANFARE_DELAY = 6
 /** The Fanfare buff window is refreshed every 30 frames (it changes with every drain) */
 const FANFARE_CHUNK = 30
 
+/** The Skill's 1736 frames on the frame rate's timer, up to a fixed limit (30 s assumed) */
+const skillFrames = (c: SimContext) =>
+  Math.min(1800, Math.round(1736 * c.timerScale))
+
 interface FurinaState {
   /** Turret particle ICDs (kqmsim's particle callbacks): each one's next ready frame */
   particles: Map<string, number>
@@ -587,7 +591,7 @@ export const kit = defineKit({
             label: 'Ousia Bubble',
           })
           // (the skill's status: 1736 frames from the bubble, active on its expiry frame)
-          s.skillEnd = ctx.now + 18 + 1736 + 1
+          s.skillEnd = ctx.now + 18 + skillFrames(ctx) + 1
           summonSalon(ctx, s, 18)
           // the skill's DMG per member with a drained HP: 4 assumed (a healthy party)
           ctx.buff(
@@ -595,7 +599,7 @@ export const kit = defineKit({
             ['Furina', 'skillHpConsumeStacks'],
             String(Math.min(ALLIES, ctx.members.length)),
             18,
-            1736
+            skillFrames(ctx)
           )
           return {
             cooldown: { key: 'skill', frames: 1200, delay: 0 },
@@ -610,7 +614,7 @@ export const kit = defineKit({
           }
         }
         // Pneuma: the Singer of Many Waters (heals the active character)
-        s.skillEnd = ctx.now + 10 + 1736 + 1
+        s.skillEnd = ctx.now + 10 + skillFrames(ctx) + 1
         summonSinger(ctx, s, 10)
         return {
           cooldown: { key: 'skill', frames: 1200, delay: 10 },

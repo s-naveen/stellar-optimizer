@@ -110,7 +110,7 @@ function enter(ctx: SimContext, s: PyroState, token: number) {
   sync(ctx, s)
   const drain = (at: SimContext) => {
     if (!s.active || s.token !== token) return
-    const used = Math.min(0.7, s.points)
+    const used = Math.min(0.7 / at.timerScale, s.points)
     s.points = Math.max(0, s.points - used)
     at.consumeNightsoul(used)
     if (s.points < 0.00001) exit(at, s)

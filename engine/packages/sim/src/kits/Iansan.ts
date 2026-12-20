@@ -61,6 +61,8 @@ const MOVEMENT_POINTS = 0.67
 const DEFAULT_MOVEMENT = 6
 
 interface IansanState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** Nightsoul's blessing is on */
   blessing: boolean
   /** Its points as of `pointsAt` */
@@ -112,7 +114,9 @@ function a4Heal(ctx: SimContext, s: IansanState) {
 
 /** Points at frame `t` (the blessing is on, or they are gone) */
 const pointsAt = (s: IansanState, t: number) =>
-  s.blessing ? Math.max(0, s.points - NS_DECAY * (t - s.pointsAt)) : 0
+  s.blessing
+    ? Math.max(0, s.points - (NS_DECAY / s.timerScale) * (t - s.pointsAt))
+    : 0
 
 function settle(s: IansanState, t: number) {
   s.points = pointsAt(s, t)
@@ -125,7 +129,8 @@ function scheduleExit(ctx: SimContext, s: IansanState) {
   const gen = s.gen
   const end = Math.min(
     s.blessEnd,
-    s.pointsAt + Math.max(0, s.points - NS_EXIT_POINTS) / NS_DECAY
+    s.pointsAt +
+      (Math.max(0, s.points - NS_EXIT_POINTS) / NS_DECAY) * s.timerScale
   )
   ctx.at(Math.max(0, end - ctx.now), (c2) => {
     if (s.gen === gen) exitBlessing(c2, s)
@@ -244,7 +249,7 @@ function restore(ctx: SimContext, s: IansanState, gen: number, c6: boolean) {
     scheduleExit(ctx, s)
   }
   if (gain >= 1) a4Heal(ctx, s)
-  ctx.at(RESTORE, (c2) => restore(c2, s, gen, c6))
+  ctx.at(Math.round(RESTORE * ctx.timerScale), (c2) => restore(c2, s, gen, c6))
 }
 
 /**
@@ -318,7 +323,11 @@ export const kit = defineKit({
       max: NS_MAX,
     }
   },
+  onStart(ctx, s: IansanState) {
+    s.timerScale = ctx.timerScale
+  },
   init: (): IansanState => ({
+    timerScale: 1,
     blessing: false,
     points: 0,
     pointsAt: 0,
@@ -474,7 +483,9 @@ export const kit = defineKit({
           else generate(c2, s, BURST_POINTS)
         })
         burstSample(ctx, s, gen)
-        ctx.at(RESTORE, (c2) => restore(c2, s, gen, c6))
+        ctx.at(Math.round(RESTORE * ctx.timerScale), (c2) =>
+          restore(c2, s, gen, c6)
+        )
         // the hit pauses her 2 frames (gcsim's 0.02 s HitlagHaltFrames)
         return withHitlag(
           {

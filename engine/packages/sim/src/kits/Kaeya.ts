@@ -1,6 +1,12 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
-import { flatEnergy, GCSIM, type NormalHit, normalString } from './common'
+import {
+  flatEnergy,
+  GCSIM,
+  type NormalHit,
+  normalString,
+  timerTicks,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/kaeya, main as of 2026-11-10. */
 
@@ -139,9 +145,9 @@ export const kit = defineKit({
         s.waltzSrc = src
         s.waltzUntil = src + WALTZ_LIFE
         const icicles = ctx.constellation('Kaeya') >= 6 ? 4 : 3
-        const offset = 120 / icicles
+        const offset = (120 / icicles) * ctx.timerScale
         const tick = (c: SimContext) => {
-          if (s.waltzSrc !== src || c.now >= s.waltzUntil) return
+          if (s.waltzSrc !== src || c.now >= s.waltzUntil) return false
           c.hit(0, {
             path: ['burst', 'dmg'],
             tag: 'burst',
@@ -154,9 +160,10 @@ export const kit = defineKit({
               { stat: 'cryo_dmg_', path: ['total', 'cryo_dmg_'], ...snapshot },
             ],
           })
-          c.at(120, tick)
+          return true
         }
-        for (let i = 0; i < icicles; i++) ctx.at(53 + offset * i, tick)
+        for (let i = 0; i < icicles; i++)
+          timerTicks(ctx, 120, tick, 53 + offset * i)
         // C6: 15 Energy back once it is cast
         if (ctx.constellation('Kaeya') >= 6) flatEnergy(ctx, 52, 15, 'Kaeya C6')
         return {

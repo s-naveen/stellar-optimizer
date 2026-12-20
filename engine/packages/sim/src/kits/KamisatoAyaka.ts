@@ -130,9 +130,11 @@ export const kit = defineKit({
       }
       case 'burst': {
         const c = ctx.constellation('KamisatoAyaka')
-        // Soumetsu: 19 cutting hits, 15 frames apart, from frame 104
+        // Soumetsu: 19 cutting hits, 15 frames apart, from frame 104 (19 at any frame rate)
+        const cut = (i: number) => 104 + Math.round(15 * i * ctx.timerScale)
+        const bloom = cut(20)
         for (let i = 0; i < 19; i++)
-          ctx.hit(104 + 15 * i, {
+          ctx.hit(cut(i), {
             path: ['burst', 'cutting'],
             tag: 'burst',
             element: 'cryo',
@@ -142,7 +144,7 @@ export const kit = defineKit({
             label: 'Soumetsu (cutting)',
           })
         // the bloom lands 300 frames after its hitmark
-        ctx.hit(404, {
+        ctx.hit(bloom, {
           path: ['burst', 'bloom'],
           tag: 'burst',
           element: 'cryo',
@@ -155,7 +157,7 @@ export const kit = defineKit({
           // C2: two Mini-Frostflake Seki no To hits with each cut and with the bloom
           for (let i = 0; i < 19; i++)
             for (let k = 0; k < 2; k++)
-              ctx.hit(104 + 15 * i, {
+              ctx.hit(cut(i), {
                 path: ['constellation2', 'dmg'],
                 tag: 'burst',
                 element: 'cryo',
@@ -165,7 +167,7 @@ export const kit = defineKit({
                 label: 'Mini-Frostflake (C2, cutting)',
               })
           for (let k = 0; k < 2; k++)
-            ctx.hit(404, {
+            ctx.hit(bloom, {
               path: ['constellation2', 'bloom'],
               tag: 'burst',
               element: 'cryo',

@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { createTheme, ThemeProvider } from '@mui/material'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FrameRateChip } from './FrameRateChip'
@@ -45,7 +51,7 @@ describe('FrameRateChip', () => {
   it('shows 60 by default and sets a fast target, keeping the other settings', () => {
     const setTiming = open({ edits: {}, swapFrames: 8 })
     expect(screen.getByRole('dialog').textContent).toContain(
-      'Tick intervals: 0.0%'
+      'Neutral frames. Tick intervals: 0.0%'
     )
     fireEvent.click(screen.getByRole('button', { name: '384' }))
     expect(setTiming).toHaveBeenCalledWith({
@@ -58,9 +64,19 @@ describe('FrameRateChip', () => {
   it('shows what the target does, and 60 removes the edit', () => {
     const setTiming = open({ edits: {}, targetFps: 384 })
     expect(screen.getByRole('dialog').textContent).toContain(
-      'Tick intervals: -14.9%'
+      'Fast frames. Tick intervals: -14.9%'
     )
     fireEvent.click(screen.getByRole('button', { name: '60' }))
     expect(setTiming).toHaveBeenCalledWith({ edits: {} })
+  })
+
+  it('names a slow target, a typed one too, and offers the slow breakpoints', () => {
+    const setTiming = open({ edits: {}, targetFps: 120 })
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'Slow frames. Tick intervals: +5.0%'
+    )
+    const slow = screen.getByRole('group', { name: 'Slow frames' })
+    fireEvent.click(within(slow).getByRole('button', { name: '385' }))
+    expect(setTiming).toHaveBeenCalledWith({ edits: {}, targetFps: 385 })
   })
 })

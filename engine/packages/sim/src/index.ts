@@ -15,10 +15,13 @@ export {
   playedProfile,
 } from './frameProfiles'
 export {
+  FRAME_BREAKPOINTS,
   FRAME_RATE_KITS,
   ingameFps,
   MAX_TARGET_FPS,
   MIN_TARGET_FPS,
+  type TimerKind,
+  timerKind,
   timerScale,
   withTargetFps,
 } from './frameRate'
