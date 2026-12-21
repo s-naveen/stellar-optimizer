@@ -1,4 +1,5 @@
 import type { SimContext } from '../types'
+import { timerTicks } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/mavuika, main as of 2026-11-10. */
 
@@ -213,7 +214,7 @@ export function enterBike(c: SimContext, s: MavuikaState) {
 const radianceTick = (s: MavuikaState, src: number) => (c: SimContext) => {
   const cons = c.constellation('Mavuika')
   settle(s, c.now, cons)
-  if (s.ringSrc !== src || s.bike || !s.blessing) return
+  if (s.ringSrc !== src || s.bike || !s.blessing) return false
   hitAt(c, s, 0, {
     characterKey: 'Mavuika',
     path: ['skill', 'radianceDmg'],
@@ -237,13 +238,13 @@ const radianceTick = (s: MavuikaState, src: number) => (c: SimContext) => {
       label: 'Flamestrider (C6)',
     })
   consume(c, s, 3)
-  c.at(RADIANCE_INTERVAL, radianceTick(s, src))
+  return true
 }
 
 export function enterRing(c: SimContext, s: MavuikaState) {
   s.bike = false
   s.ringSrc = c.now
-  c.at(RADIANCE_INTERVAL, radianceTick(s, c.now))
+  timerTicks(c, RADIANCE_INTERVAL, radianceTick(s, c.now))
 }
 
 /** The sheet's burstSpirit state for the Spirit the burst spent (100 to 200, by 10) */

@@ -44,7 +44,9 @@ const SKILL_HIT = 23
 const TICK_FIRST = 148
 const TICK_INTERVAL = 58.5
 const TICKS = 21
-/** Cold Storage Mode lasts from the first tick to the last one */
+/** Cold Storage Mode's 20 s, from the first tick: no tick after it, at any frame rate */
+const TICKS_END = TICK_FIRST + 20 * 60
+/** What else Cold Storage Mode does lasts from the first tick to the last one at 60 FPS */
 const COLD_DUR = TICK_FIRST + Math.ceil((TICKS - 1) * TICK_INTERVAL)
 /** A Parfait hits this many frames after its tick (the travel time) */
 const TRAVEL = 5
@@ -149,8 +151,10 @@ export const kit = defineKit({
         const cast = ctx.now
         s.cast = cast
         s.coldEnd = cast + COLD_DUR
-        for (let k = 0; k < TICKS; k++)
-          ctx.at(TICK_FIRST + Math.ceil(TICK_INTERVAL * k), (c2) => {
+        const tickAt = (k: number) =>
+          TICK_FIRST + Math.ceil(TICK_INTERVAL * ctx.timerScale * k)
+        for (let k = 0; tickAt(k) < TICKS_END; k++)
+          ctx.at(tickAt(k), (c2) => {
             if (s.cast !== cast) return
             c2.hit(TRAVEL, {
               path: ['skill', 'parfaitDmg'],

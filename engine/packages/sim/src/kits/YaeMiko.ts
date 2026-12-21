@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  timerTicks,
   turretParticles,
 } from './common'
 
@@ -87,8 +88,13 @@ function c1Buff(c: SimContext) {
 }
 
 /** Sesshou Sakura's ticks: one per totem every 176f from 120f (E's start), on a random target */
-function sakuraTick(c: SimContext, s: YaeState, totem: Totem, c2: boolean) {
-  if (totem.gone || c.now >= totem.expires) return
+function sakuraTick(
+  c: SimContext,
+  s: YaeState,
+  totem: Totem,
+  c2: boolean
+): boolean {
+  if (totem.gone || c.now >= totem.expires) return false
   // The level is the number of Sesshou Sakura out (+1 at C2)
   const level = alive(s, c.now).length + (c2 ? 1 : 0)
   // Revelation: after a Superconduct / Stellar-Conduct, the next lightning deals +80% ATK
@@ -133,7 +139,7 @@ function sakuraTick(c: SimContext, s: YaeState, totem: Totem, c2: boolean) {
       flatEnergy(c, 1, 8, 'Yae Miko C4', { owner: 'YaeMiko' })
     }
   }
-  c.at(176, (c3) => sakuraTick(c3, s, totem, c2))
+  return true
 }
 
 /** Yakan Evocation: a Sesshou Sakura set up (34f into the skill), popping the oldest at 3 */
@@ -166,7 +172,8 @@ function makeSakura(c: SimContext, s: YaeState) {
   c2Level(c, s)
   c.at(1466, (c2) => c2Level(c2, s))
   // First tick 86f after it is set up (120f from the skill's start), then every 176f
-  c.at(86, (c2) => sakuraTick(c2, s, totem, c.constellation('YaeMiko') >= 2))
+  const level2 = c.constellation('YaeMiko') >= 2
+  timerTicks(c, 176, (c2) => sakuraTick(c2, s, totem, level2), 86)
 }
 
 export const kit = defineKit({

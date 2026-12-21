@@ -20,6 +20,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CharacterFrames } from './CharacterFrames'
 import { caption, line } from './FrameLayout'
+import { FrameRateChip } from './FrameRateChip'
 import { FrameSteps } from './FrameSteps'
 import { SwapTimeChip } from './RotationSettingChip'
 import { focusSx, hairline, quickSx, Segmented, tokens, type } from './ui'
@@ -154,6 +155,7 @@ export function FrameDataPanel({
             gap: 1.5,
           }}
         >
+          <FrameRateChip timing={timing} setTiming={setTiming} />
           <SwapTimeChip timing={timing} setTiming={setTiming} compact />
           <IconButton
             aria-label={t('teamOpt.editor.close', 'Close')}

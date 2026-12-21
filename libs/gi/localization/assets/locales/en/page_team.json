@@ -171,6 +171,17 @@
       "desc": "Team Optimize finds artifacts for the whole team at once, for one rotation of their attacks.",
       "title": "Add the team’s members first"
     },
+    "frameRate": {
+      "fast": "Fast frames",
+      "help": "The game rounds each frame to whole milliseconds, so timers run ahead on fast frames and behind on slow ones: the tick intervals of Skills and Bursts, energies that drain or fill, and some reactions. 1 FPS can turn one into the other. The rotation’s notes name the members it changes; action speed and hitlag are not counted.",
+      "ingame": "{{fps}} FPS in game",
+      "interval": "{{kind}}. Tick intervals: {{change}}%",
+      "label": "FPS",
+      "neutral": "Neutral frames",
+      "slow": "Slow frames",
+      "terms": "Unlocking the frame rate with third-party tools is against the game’s terms of service.",
+      "title": "Target frame rate"
+    },
     "hitMode": {
       "avgHit": "Average",
       "critHit": "Crit",

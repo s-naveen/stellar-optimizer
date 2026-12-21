@@ -71,6 +71,8 @@ const WINDFAVORED_MOVES: Partial<Record<RotationAction['kind'], string>> = {
 }
 
 interface WandererState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** A1 (Electro): its Energy's 0.2 s ICD ends (Wanderer's clock) */
   a1EnergyReady: number
   /** Windfavored's points run out at this frame: undefined when it is not on */
@@ -104,7 +106,10 @@ const inWf = (s: WandererState, t: number) =>
 const pointsAt = (s: WandererState, t: number) =>
   s.wfEnd === undefined
     ? 0
-    : Math.max(0, Math.ceil((s.wfEnd - t) / POINT_FRAMES))
+    : Math.max(
+        0,
+        Math.ceil((s.wfEnd - t) / (POINT_FRAMES * s.timerScale) - 1e-9)
+      )
 
 const contactPath = (ele: 'pyro' | 'cryo') => [
   'Wanderer',
@@ -210,7 +215,7 @@ function c6Hit(c: SimContext, s: WandererState, i: number) {
   if (s.c6Count < 5 && c.now > s.c6IcdEnd && pointsAt(s, c.now) < 40) {
     s.c6Count++
     s.c6IcdEnd = c.now + 12
-    if (s.wfEnd !== undefined) s.wfEnd += 4 * POINT_FRAMES
+    if (s.wfEnd !== undefined) s.wfEnd += 4 * POINT_FRAMES * s.timerScale
   }
   c.hit(8, {
     path: ['constellation6', `${i}`],
@@ -240,7 +245,7 @@ function absorbA1(c: SimContext, s: WandererState) {
     // Hydro: +20 Kuugoryoku Points (and cap); Electro: Energy on his hits (onHit)
     if (ele === 'hydro' && s.wfEnd !== undefined) {
       s.maxPoints += 20
-      s.wfEnd += 20 * POINT_FRAMES
+      s.wfEnd += 20 * POINT_FRAMES * s.timerScale
     }
   }
 }
@@ -269,7 +274,11 @@ export const kit = defineKit({
         'Windfavored runs on them: 100 as his Skill starts it, one lost every 0.1 s; A1’s Hydro adds 20 and C6’s Kuugo hits 4 each. Windfavored ends when they run out (20 s at most).',
     },
   ],
+  onStart(ctx, s: WandererState) {
+    s.timerScale = ctx.timerScale
+  },
   init: (): WandererState => ({
+    timerScale: 1,
     a1EnergyReady: -1,
     wfLimit: -1,
     wfId: 0,
@@ -416,7 +425,7 @@ export const kit = defineKit({
         }
         // Hanega: Song of the Wind: Windfavored for its 100 points (600 frames) or 20 s
         s.fallUntil = -1
-        s.wfEnd = now + WF_POINTS * POINT_FRAMES
+        s.wfEnd = now + WF_POINTS * POINT_FRAMES * s.timerScale
         s.wfLimit = now + WF_MAX
         s.maxPoints = WF_POINTS
         s.wfId++
@@ -517,7 +526,7 @@ export const kit = defineKit({
                 states: wfStates(s),
               })
             )
-          } else s.wfEnd -= WF_DASH_COST * POINT_FRAMES
+          } else s.wfEnd -= WF_DASH_COST * POINT_FRAMES * s.timerScale
           return {
             frames: 24,
             framesInto: {
@@ -603,7 +612,7 @@ export const kit = defineKit({
   swapOutReadyAt(_ctx, s: WandererState) {
     return s.wfEnd === undefined
       ? s.fallUntil
-      : Math.min(s.wfEnd, s.wfLimit) + FALL
+      : Math.ceil(Math.min(s.wfEnd, s.wfLimit) - 1e-6) + FALL
   },
   onSwapOut(ctx, s: WandererState) {
     // (a forced swap: Windfavored ends)

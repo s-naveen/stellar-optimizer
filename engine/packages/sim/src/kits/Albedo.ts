@@ -297,7 +297,7 @@ export const kit = defineKit({
     )
       return
     // (the 2 s ICD status is active through its expiry frame)
-    s.icdUntil = hit.t + 121
+    s.icdUntil = hit.t + Math.round(120 * ctx.timerScale) + 1
     ctx.hit(1, {
       characterKey: 'Albedo',
       path: ['skill', 'blossom'],

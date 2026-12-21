@@ -72,6 +72,8 @@ const TWIRLY_HIT = 12
 const FIELD = 720
 
 interface KachinaState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** Nightsoul points at `at` (they drain while the Blessing is on) */
   points: number
   at: number
@@ -89,7 +91,10 @@ interface KachinaState {
 /** Points now, after the drain since the last settle; ends the Blessing at 0 */
 function settle(c: SimContext, s: KachinaState) {
   if (s.blessing) {
-    s.points = Math.max(0, s.points - (c.now - s.at) * NS_DRAIN)
+    s.points = Math.max(
+      0,
+      s.points - ((c.now - s.at) * NS_DRAIN) / s.timerScale
+    )
     if (s.points <= 0) end(c, s)
   }
   s.at = c.now
@@ -103,7 +108,8 @@ function end(_c: SimContext, s: KachinaState) {
 }
 
 /** When the points (at the current drain) run out, from now */
-const remaining = (s: KachinaState) => Math.ceil(s.points / NS_DRAIN)
+const remaining = (s: KachinaState) =>
+  Math.ceil((s.points / NS_DRAIN) * s.timerScale)
 
 /** The Blessing's end, rescheduled after every change of points */
 function scheduleEnd(c: SimContext, s: KachinaState) {
@@ -173,6 +179,7 @@ export const kit = defineKit({
   source:
     'in-game text and ability configs (no gcsim kit); frames estimated from Yaoyao',
   init: (): KachinaState => ({
+    timerScale: 1,
     points: 0,
     at: 0,
     blessing: false,
@@ -182,14 +189,19 @@ export const kit = defineKit({
     fieldEnd: -1,
     c1Ready: -1,
   }),
-  onStart(c) {
+  onStart(c, s: KachinaState) {
+    s.timerScale = c.timerScale
     c.note(
       'Kachina: action frames are estimates (no published frame data); Nightsoul drain, Twirly intervals and costs follow the game ability configs. C6 (shield replaced) is not modelled; for C1 Energy every Crystallize Shard counts as picked up.'
     )
   },
   nightsoul(c, state: KachinaState) {
     const s = { ...state }
-    if (s.blessing) s.points = Math.max(0, s.points - (c.now - s.at) * NS_DRAIN)
+    if (s.blessing)
+      s.points = Math.max(
+        0,
+        s.points - ((c.now - s.at) * NS_DRAIN) / s.timerScale
+      )
     return {
       active: s.blessing && s.points > 0,
       points: s.points,

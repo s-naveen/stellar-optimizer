@@ -1111,6 +1111,13 @@ function Facts({ team }: { team: TeamLinkTeam }) {
         frames: swapFrames,
       })
     )
+  if (timing?.targetFps !== undefined)
+    facts.push(
+      t('teamLink.frameRate', {
+        defaultValue: '{{fps}} FPS',
+        fps: timing.targetFps,
+      })
+    )
   if (timing?.rotations)
     facts.push(
       t('teamLink.countedRotations', {

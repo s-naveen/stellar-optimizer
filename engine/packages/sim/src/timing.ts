@@ -16,6 +16,8 @@ export interface RotationTimingSettings {
   swapFrames?: number
   /** The ping typed in, which set `swapFrames` (shown as typed; otherwise from the swap time) */
   pingMs?: number
+  /** The target frame rate (`frameRate.ts`; undefined: the game's 60) */
+  targetFps?: number
   /**
    * Rotations counted from the start, nothing waited for from before (a timed challenge's first
    * rotations): 1 to 6. Undefined (or 0): the steady pace, the last STEADY_COUNTED of

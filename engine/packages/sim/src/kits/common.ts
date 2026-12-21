@@ -15,6 +15,8 @@ import type {
   SimHit,
 } from '../types'
 
+export { timerGap } from '../frameRate'
+
 /** Where gcsim-derived frame data comes from (credited in each kit's `source`) */
 export const GCSIM = 'gcsim (AGPLv3), internal/characters'
 /** KQM fork commit used for kits absent from upstream gcsim. */
@@ -22,6 +24,27 @@ export const KQMSIM =
   'https://github.com/KQM-git/kqmsim/tree/7bdf45f2e299c6bf782f81dc60d6cb19fd0bfb4c/internal/characters'
 
 export type Kind = RotationAction['kind'] | 'swap'
+
+/** Ticks every `interval` 60 FPS frames, on the frame rate's timer, until `tick` returns false */
+export function timerTicks(
+  ctx: SimContext,
+  interval: number,
+  tick: (ctx: SimContext) => boolean,
+  first = interval * ctx.timerScale,
+  schedule: (
+    ctx: SimContext,
+    delay: number,
+    fn: (ctx: SimContext) => void
+  ) => void = (c, delay, fn) => c.at(delay, fn)
+) {
+  // (each from the first, so rounding does not add up)
+  const tickAt = (k: number) =>
+    Math.round(first + k * interval * ctx.timerScale)
+  const run = (k: number) => (c: SimContext) => {
+    if (tick(c)) schedule(c, tickAt(k + 1) - tickAt(k), run(k + 1))
+  }
+  schedule(ctx, tickAt(0), run(0))
+}
 
 /** A normal attack string's frames: per hit, its hitmarks and its cancel frames */
 export interface NormalHit {

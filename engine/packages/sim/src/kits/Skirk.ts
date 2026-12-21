@@ -137,6 +137,8 @@ const RIFT_REACTIONS = [
 ]
 
 interface SkirkState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** Serpent's Subtlety at `ssAt`; it drains while the Seven-Phase Flash lasts (to `skillEnd`) */
   ss: number
   ssAt: number
@@ -180,7 +182,7 @@ const inFlash = (s: SkirkState, t: number) => t >= s.skillFrom && t < s.skillEnd
 const ssNow = (s: SkirkState, t: number) => {
   if (s.skillEnd <= s.ssAt || t < s.ssAt) return s.ss
   if (t >= s.skillEnd) return 0
-  return Math.max(0, s.ss - SS_DRAIN * (t - s.ssAt))
+  return Math.max(0, s.ss - (SS_DRAIN / s.timerScale) * (t - s.ssAt))
 }
 
 /** The flash ends (Subtlety out, its 754 frames, or a swap-out): 8 s cooldown, Subtlety drained */
@@ -226,7 +228,7 @@ function onAbsorb(c: SimContext, s: SkirkState, count: number) {
   if (flash)
     s.skillEnd = Math.min(
       s.skillFrom + FLASH_FRAMES,
-      s.ssAt + Math.ceil(ss / SS_DRAIN)
+      s.ssAt + Math.ceil((ss / SS_DRAIN) * s.timerScale)
     )
   for (let i = 0; i < count; i++) {
     // C1: a crystal blade per rift (500% ATK, Charged Attack DMG)
@@ -377,7 +379,11 @@ export const kit = defineKit({
         "Her Skill gives 45 (C2: 55) and each absorbed Void Rift 8 (100 at most); it drains 7 a second in the Seven-Phase Flash, which ends when it runs out. Her Burst's hits grow with what is above 50 (12 at most, C2: 22).",
     },
   ],
+  onStart(ctx, s: SkirkState) {
+    s.timerScale = ctx.timerScale
+  },
   init: (): SkirkState => ({
+    timerScale: 1,
     ss: 100,
     ssAt: 0,
     skillFrom: -1e9,
@@ -515,7 +521,9 @@ export const kit = defineKit({
           s.ss = ss
           s.ssAt = c2.now
           s.skillFrom = c2.now
-          s.skillEnd = c2.now + Math.min(FLASH_FRAMES, Math.ceil(ss / SS_DRAIN))
+          s.skillEnd =
+            c2.now +
+            Math.min(FLASH_FRAMES, Math.ceil((ss / SS_DRAIN) * s.timerScale))
           s.flashOn = true
           const gen = ++s.flashGen
           c2.at(s.skillEnd - c2.now, (c3) => flashTimer(c3, s, gen))
@@ -576,8 +584,11 @@ export const kit = defineKit({
         )
         if (over > 0)
           ctx.buff('Skirk', ['Skirk', 'burstSerpentOver'], `${over}`, 0, 160)
+        // The frame rate changes how fast the slashes follow each other (by the timer, assumed)
+        const slash = (d: number) =>
+          109 + Math.round((d - 109) * ctx.timerScale)
         for (const d of [109, 111, 114, 125, 135])
-          ctx.hit(d, {
+          ctx.hit(slash(d), {
             path: ['burst', 'skillDmg'],
             tag: 'burst',
             element: 'cryo',
@@ -585,7 +596,7 @@ export const kit = defineKit({
             icd: 'burst',
             label: 'Havoc: Ruin (Slash)',
           })
-        ctx.hit(158, {
+        ctx.hit(slash(158), {
           path: ['burst', 'finalDmg'],
           tag: 'burst',
           element: 'cryo',

@@ -6,6 +6,7 @@ import {
   normalString,
   shieldMarker,
   templateJump,
+  timerTicks,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/citlali, main as of 2026-11-10. */
@@ -118,10 +119,10 @@ function tryFire(c: SimContext, s: CitlaliState) {
   const src = c.now
   s.fireSrc = src
   // Itzpapa's Frostfall Storm: 59 frames after Opal Fire starts, then every 59 frames while it is on
-  const tick = (c2: SimContext) => {
+  timerTicks(c, 59, (c2) => {
     const cons = c2.constellation('Citlali')
     settle(s, c2.now, cons >= 6)
-    if (!s.fire || s.fireSrc !== src) return
+    if (!s.fire || s.fireSrc !== src) return false
     c2.hit(0, {
       characterKey: 'Citlali',
       path: ['skill', 'frostfallStormDmg'],
@@ -136,7 +137,7 @@ function tryFire(c: SimContext, s: CitlaliState) {
     if (cons >= 4 && c2.now >= s.c4Ready) {
       s.c4Ready = c2.now + 8 * 60
       gain(c2, s, 16)
-      c2.hit(57, {
+      c2.hit(Math.round(57 * c2.timerScale), {
         characterKey: 'Citlali',
         path: ['constellation4', 'dmg'],
         tag: 'other',
@@ -147,9 +148,8 @@ function tryFire(c: SimContext, s: CitlaliState) {
         label: 'Spiritvessel Skull (C4)',
       })
     }
-    c2.at(59, tick)
-  }
-  c.at(59, tick)
+    return true
+  })
 }
 
 /** Nightsoul points generated now (capped at 100); Opal Fire may start */
@@ -290,7 +290,9 @@ export const kit = defineKit({
         ctx.at(115, (c2) => gain(c2, s, 24))
         // One Spiritvessel Skull (one target assumed; gcsim makes up to 3 for 3 enemies in range).
         // Its delay is random: 87 to 117 frames after the Ice Storm (sampled rotations)
-        const skullAt = 118 + 87 + Math.floor(ctx.random() * 31)
+        const skullAt =
+          118 +
+          Math.round((87 + Math.floor(ctx.random() * 31)) * ctx.timerScale)
         ctx.at(skullAt, (c2) => gain(c2, s, 3))
         ctx.hit(skullAt, {
           path: ['burst', 'skullDmg'],

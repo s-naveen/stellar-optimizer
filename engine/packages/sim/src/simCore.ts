@@ -32,6 +32,7 @@ export function createSimCore(
     sacrificialRandom,
     swapFrames,
     target,
+    timerScale,
   }: {
     /** The rotation picks up Crystallize shards where it says ("PU"), none on their own */
     manualShards: boolean
@@ -47,6 +48,7 @@ export function createSimCore(
     sacrificialRandom: NonNullable<SimulationRequest['sacrificialRandom']>
     swapFrames: NonNullable<SimulationRequest['swapFrames']>
     target: NonNullable<SimulationRequest['target']>
+    timerScale: number
   }
 ) {
   const {
@@ -98,7 +100,9 @@ export function createSimCore(
           ? t
           : key === 'constellation'
             ? constellation
-            : Reflect.get((full ??= ctxAt(t, actor)), key),
+            : key === 'timerScale'
+              ? timerScale
+              : Reflect.get((full ??= ctxAt(t, actor)), key),
     })
   }
   /** Whether a member is in their own Nightsoul's Blessing (their kit's state, else its windows) */
@@ -307,6 +311,7 @@ export function createSimCore(
     },
     target,
     swapFrames,
+    timerScale,
     attackSpeed: attackSpeedAt(t, actor),
     normalAttackSpeed: (continuing) =>
       attackSpeedAt(t, actor) +

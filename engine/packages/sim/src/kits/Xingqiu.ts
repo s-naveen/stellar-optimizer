@@ -165,7 +165,8 @@ export const kit = defineKit({
         clock: 'Xingqiu',
         active: (c) => c.characterFrame('Xingqiu') < s.burstEnd,
         fire: (c) => summonWave(c, s),
-        icd: 60,
+        icd: Math.round(60 * ctx.timerScale),
+        every: Math.round(60 * ctx.timerScale),
       },
       normalStarts,
       stateFrames

@@ -299,7 +299,11 @@ export const kit = defineKit({
   nightsoul(ctx, s: ChascaState) {
     return {
       active: s.blessingEnd !== undefined && ctx.now < s.blessingEnd,
-      points: Math.max(0, (((s.blessingEnd ?? ctx.now) - ctx.now) * 80) / 600),
+      points: Math.max(
+        0,
+        (((s.blessingEnd ?? ctx.now) - ctx.now) * 80) /
+          (BLESSING * ctx.timerScale)
+      ),
       max: 80,
     }
   },
@@ -410,22 +414,23 @@ export const kit = defineKit({
           label: 'Spirit Reins, Shadow Hunt (Resonance)',
         })
         // Nightsoul Blessing: its points drain to zero at BLESSING frames (the cooldown starts then)
+        const blessing = Math.round(BLESSING * ctx.timerScale)
         s.gen++
         const gen = s.gen
-        s.blessingEnd = now + BLESSING
-        ctx.at(BLESSING, (c2) => {
+        s.blessingEnd = now + blessing
+        ctx.at(blessing, (c2) => {
           if (s.gen === gen) endBlessing(c2, s)
         })
         return {
-          cooldown: { key: 'skill', frames: BLESSING + SKILL_CD },
-          frames: 623,
+          cooldown: { key: 'skill', frames: blessing + SKILL_CD },
+          frames: blessing + 23,
           framesInto: {
             normal: 6,
             charged: 17,
             burst: 6,
             skill: 27,
             dash: 6,
-            swap: BLESSING + 23,
+            swap: blessing + 23,
           },
         }
       }
@@ -522,7 +527,8 @@ export const kit = defineKit({
       case 'dash': {
         if (!inBlessing) return { frames: 22, framesInto: { jump: 3 } }
         const end = s.blessingEnd ?? now
-        if (end - now <= DASH_COST) {
+        const cost = DASH_COST * ctx.timerScale
+        if (end - now <= cost) {
           // the points run out on the dash: the blessing ends here
           s.gen++
           endBlessing(ctx, s)
@@ -533,7 +539,7 @@ export const kit = defineKit({
           }
         }
         // the dash spends 13.3 points: the blessing (and so the cooldown) ends earlier
-        const newEnd = end - DASH_COST
+        const newEnd = end - cost
         s.blessingEnd = newEnd
         s.gen++
         const gen = s.gen

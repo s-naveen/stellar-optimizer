@@ -1,5 +1,9 @@
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
-import { withPing, withSwapFrames } from '@genshin-optimizer/engine/sim'
+import {
+  withPing,
+  withSwapFrames,
+  withTargetFps,
+} from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
@@ -38,6 +42,7 @@ export async function importTeamFromLink(
     rotations,
     countOpener,
     playerSkill,
+    targetFps,
   } = team.rotation
   let timing: RotationTimingSettings = { edits: {} }
   if (swapFrames !== undefined) timing = withSwapFrames(timing, swapFrames)
@@ -45,6 +50,7 @@ export async function importTeamFromLink(
   if (rotations)
     timing = { ...timing, rotations, ...(countOpener ? { countOpener } : {}) }
   if (playerSkill) timing = { ...timing, playerSkill }
+  if (targetFps !== undefined) timing = withTargetFps(timing, targetFps)
   const changed = Object.keys(timing).length > 1
   for (const kqm of [false, true]) {
     setWrittenRotation(database, rotationIdOf(teamId, kqm), {

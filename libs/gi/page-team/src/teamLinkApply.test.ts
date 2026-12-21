@@ -248,6 +248,37 @@ describe('a team link imported', () => {
       }),
     ])
   })
+  it('plays both tabs at the link’s frame rate, kept within its limits', async () => {
+    const db = new ArtCharDatabase(1, new SandboxStorage({}))
+    const read = (targetFps: number) =>
+      readTeamLink({
+        format: 'stellar-team',
+        version: 1,
+        teams: [
+          {
+            members: [
+              { character: 'Xiangling', weapon: { key: 'BeginnersProtector' } },
+            ],
+            rotation: { text: 'Xiangling E Q N3', targetFps },
+          },
+        ],
+      }).teams[0]
+    const { team, problems } = read(384)
+    expect(problems).toEqual([])
+    const id = await importTeamFromLink(db, team!, {
+      i18n,
+      gender: 'F',
+      buildName: 'Import',
+    })
+    for (const tab of [id, kqmRotationId(id)])
+      expect(JSON.parse(writtenRotationOf(db, tab).timing)).toEqual({
+        edits: {},
+        targetFps: 384,
+      })
+    const high = read(5000)
+    expect(high.team?.rotation?.targetFps).toBe(1000)
+    expect(high.problems).toHaveLength(1)
+  })
   it.each([
     undefined,
     'hydro',

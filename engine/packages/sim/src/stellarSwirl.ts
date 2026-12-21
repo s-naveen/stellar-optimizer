@@ -59,7 +59,7 @@ export function createStellarSwirl(core: ReactionCore) {
         sswStacks = vortexInit
         vortexUpgradeReady = ctx.now + 60
       }
-      ctx.at(181, (c) => detonate(c, id))
+      ctx.at(Math.round(181 * ctx.timerScale), (c) => detonate(c, id))
     }
     if (sswStacks >= 6) detonate(ctx, vortexId)
   }

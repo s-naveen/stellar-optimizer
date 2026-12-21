@@ -12,6 +12,7 @@ import {
   KQMSIM,
   type NormalHit,
   shieldMarker,
+  timerTicks,
   turretParticles,
   turretReady,
 } from './common'
@@ -155,8 +156,9 @@ interface ColumbinaState {
 const total = (s: ColumbinaState) => s.gravity[0] + s.gravity[1] + s.gravity[2]
 
 /** Run gcsim's 3-frame accrual calls up to frame `t` (inclusive) */
-function settle(s: ColumbinaState, t: number, c2: boolean) {
-  while (s.accrueNext >= 0 && s.accrueNext <= t) {
+function settle(ctx: SimContext, s: ColumbinaState, t: number, c2: boolean) {
+  // (a frame rate away from 60 puts the calls between frames)
+  while (s.accrueNext >= 0 && s.accrueNext <= t + 1e-6) {
     if (total(s) >= GRAVITY_MAX - 1e-9) return
     if (
       s.accrueNext >= s.gravityActiveUntil ||
@@ -167,7 +169,7 @@ function settle(s: ColumbinaState, t: number, c2: boolean) {
       return
     }
     if (s.last !== undefined) s.gravity[s.last] += accrual(c2)
-    s.accrueNext += ACCRUE_EVERY
+    s.accrueNext += ACCRUE_EVERY * ctx.timerScale
     if (total(s) >= GRAVITY_MAX - 1e-9) return
   }
 }
@@ -179,7 +181,7 @@ function plan(ctx: SimContext, s: ColumbinaState, c2: boolean) {
     1,
     Math.ceil((GRAVITY_MAX - total(s)) / accrual(c2) - 1e-9)
   )
-  const at = s.accrueNext + (calls - 1) * ACCRUE_EVERY
+  const at = s.accrueNext + (calls - 1) * ACCRUE_EVERY * ctx.timerScale
   if (
     at >= s.gravityActiveUntil ||
     s.rippleEnd === undefined ||
@@ -187,9 +189,9 @@ function plan(ctx: SimContext, s: ColumbinaState, c2: boolean) {
   )
     return
   const id = ++s.plan
-  ctx.at(at - ctx.now, (c3) => {
+  ctx.at(Math.ceil(at - 1e-9) - ctx.now, (c3) => {
     if (s.plan !== id) return
-    settle(s, c3.now, c2)
+    settle(c3, s, c3.now, c2)
     if (total(s) >= GRAVITY_MAX - 1e-9) {
       gravityTick(c3, s, true)
       plan(c3, s, c2)
@@ -402,18 +404,18 @@ function columbinaAct(
           s.gravity = [0, 0, 0]
           s.accrueNext = -1
           s.rippleFrom = c2.now + 1
-        } else settle(s, c2.now, c >= 2)
+        } else settle(c2, s, c2.now, c >= 2)
         s.rippleEnd = c2.now + 1500
         if (!up) {
           const src = c2.now
           s.chainSrc = src
-          const tick = (c3: SimContext) => {
+          timerTicks(c2, 117, (c3) => {
             if (
               s.chainSrc !== src ||
               s.rippleEnd === undefined ||
               c3.now >= s.rippleEnd
             )
-              return
+              return false
             c3.hit(0, {
               path: ['skill', 'continuousDmg'],
               tag: 'skill',
@@ -424,9 +426,8 @@ function columbinaAct(
             })
             if (turretReady(s.particles, 'ripple', c3.now, 210))
               turretParticles(c3, 0, 4 / 3, 'Columbina')
-            c3.at(117, tick)
-          }
-          c2.at(117, tick)
+            return true
+          })
         }
         // C1: casting also calls a Gravity Interference (without emptying the Gravity), 15 s
         if (c >= 1 && c2.now >= s.c1Icd) {
@@ -575,14 +576,14 @@ export const kit = defineKit({
       hit.t < s.rippleFrom
     )
       return
-    settle(s, hit.t - 1, c >= 2)
+    settle(ctx, s, hit.t - 1, c >= 2)
     s.gravityActiveUntil = hit.t + GRAVITY_STATUS
     // gcsim's reaction hooks name the type before the immediate accrual call; its Lunar-damage
     // hook names it after that call (so a chain started by Lunar damage first accrues into the
     // previous type, or nothing before the first Lunar event)
     if (mark) s.last = type
     if (s.accrueNext < 0) s.accrueNext = hit.t
-    settle(s, hit.t, c >= 2)
+    settle(ctx, s, hit.t, c >= 2)
     s.last = type
     if (total(s) >= GRAVITY_MAX - 1e-9) gravityTick(ctx, s, true)
     plan(ctx, s, c >= 2)

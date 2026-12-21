@@ -169,7 +169,9 @@ export const kit = defineKit({
         const first = start + LEGAL_EVAL[picked.length]
         // gcsim's judgment: waves 6 frames in, then 22, then every 25 while it lasts, and one at
         // its end. C6: every 18 frames, within its last second, it absorbs a droplet (+1 s)
-        let dur = JUDGMENT
+        // The frame rate changes how long it lasts (and the HP drain), not the waves' interval
+        let length = JUDGMENT
+        let dur = Math.round(length * ctx.timerScale)
         const waves: number[] = []
         const absorbed: number[] = []
         {
@@ -182,7 +184,8 @@ export const kit = defineKit({
               if (dur - check <= 60 && left.length) {
                 s.droplets = s.droplets.filter((d) => d !== left[0])
                 absorbed.push(check)
-                dur += 60
+                length += 60
+                dur = Math.round(length * ctx.timerScale)
                 // (its heal, 5 frames later: C4's droplet, once per 4 s)
                 const healAt = ctx.now + first + check + 5
                 if (c >= 4 && healAt >= s.c4Until) {
@@ -198,12 +201,16 @@ export const kit = defineKit({
             tick += n === 1 ? 22 : 25
             n++
           }
-          if (waves[waves.length - 1] !== dur) waves.push(dur)
+          // (under 3 frames apart the last two are one: 7 waves at 277 FPS, lego102lego)
+          if (dur - waves[waves.length - 1] < 3) waves.pop()
+          waves.push(dur)
         }
         for (const t of absorbed) absorbDroplet(ctx, first + t)
         // the judgment drains 8% of his max HP every 30 frames while his HP is above 50%
-        for (let d = DRAIN_FIRST; d <= dur; d += 30)
-          ctx.at(first + d, (c2) => c2.drainHp('Neuvillette', 0.08, 0.5))
+        for (let d = DRAIN_FIRST; d <= length; d += 30)
+          ctx.at(first + Math.round(d * ctx.timerScale), (c2) =>
+            c2.drainHp('Neuvillette', 0.08, 0.5)
+          )
         for (const w of waves) {
           const t = first + w
           ctx.hit(t, {

@@ -56,6 +56,8 @@ const zibaiNormals: NormalHit[] = [
 ]
 
 interface ZibaiState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** Frame the Lunar Phase Shift mode ends (undefined: not in it) */
   modeEnd?: number
   radiance: number
@@ -93,6 +95,11 @@ const PARTICLE_HITS = new Set([
   'stride2Dmg',
 ])
 
+/** The mode's ticker: +1 Radiance every 6 frames (the frame rate changes it) */
+const tickFrames = (s: ZibaiState) => 6 * s.timerScale
+const ticksTo = (s: ZibaiState, t: number) =>
+  Math.max(0, Math.floor((t - s.radianceAt) / tickFrames(s) + 1e-9))
+
 /** Bring Zibai's radiance up to `t` (the mode's ticker: +1 every 6 frames) */
 function zibaiSettle(s: ZibaiState, t: number) {
   if (s.modeEnd === undefined) {
@@ -101,11 +108,8 @@ function zibaiSettle(s: ZibaiState, t: number) {
   }
   const until = Math.min(t, s.modeEnd)
   if (until > s.radianceAt)
-    s.radiance = Math.min(
-      100,
-      s.radiance + Math.floor((until - s.radianceAt) / 6) * s.rate
-    )
-  s.radianceAt += Math.max(0, Math.floor((until - s.radianceAt) / 6)) * 6
+    s.radiance = Math.min(100, s.radiance + ticksTo(s, until) * s.rate)
+  s.radianceAt += ticksTo(s, until) * tickFrames(s)
   if (t >= s.modeEnd) s.modeEnd = undefined
 }
 
@@ -130,7 +134,11 @@ export const kit = defineKit({
   moonsign: 1,
   element: 'geo',
   source: `${GCSIM}/zibai`,
+  onStart(ctx, s: ZibaiState) {
+    s.timerScale = ctx.timerScale
+  },
   init: (): ZibaiState => ({
+    timerScale: 1,
     radiance: 0,
     radianceAt: 0,
     strides: 0,
@@ -429,10 +437,7 @@ export const kit = defineKit({
       s.modeEnd === undefined ? s.radianceAt : Math.min(ctx.now, s.modeEnd)
     const radiance =
       until > s.radianceAt
-        ? Math.min(
-            100,
-            s.radiance + Math.floor((until - s.radianceAt) / 6) * s.rate
-          )
+        ? Math.min(100, s.radiance + ticksTo(s, until) * s.rate)
         : s.radiance
     const inMode = s.modeEnd !== undefined && ctx.now < s.modeEnd
     return [

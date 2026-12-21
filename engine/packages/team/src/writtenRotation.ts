@@ -454,6 +454,7 @@ function prepareWritten({
       : edits,
     swapFrames: timing.swapFrames,
     playerSkill: timing.playerSkill,
+    targetFps: timing.targetFps,
     frameData,
     repeats:
       first === undefined

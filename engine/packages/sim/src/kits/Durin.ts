@@ -59,6 +59,9 @@ const darkTicks = Array.from({ length: 16 }, (_, i) =>
 )
 const DARK_TRAVEL = 9
 const BURST_CD = 18 * 60
+/** The frame rate changes the Dragons' ticks and how long they stay alike */
+const atRate = (ctx: SimContext, t: number) =>
+  97 + Math.round((t - 97) * ctx.timerScale)
 const WHITE_FORM_LENGTH = 1230
 const DARK_FORM_LENGTH = 1260
 const SKILL_ENERGY_ICD = 6 * 60
@@ -342,9 +345,9 @@ export const kit = defineKit({
             label: dark ? 'As the Stars Smolder' : 'As the Light Shifts',
           })
         s.whiteStart = dark ? -1 : ctx.now + 97
-        s.whiteEnd = dark ? -1 : ctx.now + 97 + WHITE_FORM_LENGTH
+        s.whiteEnd = dark ? -1 : ctx.now + atRate(ctx, 97 + WHITE_FORM_LENGTH)
         s.darkStart = dark ? ctx.now + 97 : -1
-        s.darkEnd = dark ? ctx.now + 97 + DARK_FORM_LENGTH : -1
+        s.darkEnd = dark ? ctx.now + atRate(ctx, 97 + DARK_FORM_LENGTH) : -1
         if (ctx.constellation('Durin') >= 1)
           s.c1Stacks = Object.fromEntries(
             ctx.members.map((m) => [m, (m === 'Durin') === dark ? 20 : 0])
@@ -354,13 +357,14 @@ export const kit = defineKit({
         ctx.at(97, (c) => {
           if (id !== s.burstId) return
           c.state('Durin', ['Durin', 'burstForm'], nextForm)
-          c.at(dark ? DARK_FORM_LENGTH : WHITE_FORM_LENGTH, (end) => {
+          const length = dark ? DARK_FORM_LENGTH : WHITE_FORM_LENGTH
+          c.at(Math.round(length * c.timerScale), (end) => {
             if (id === s.burstId) end.state('Durin', ['Durin', 'burstForm'], '')
           })
         })
         if (dark) {
           for (const t of darkTicks)
-            ctx.at(t, (c2) => {
+            ctx.at(atRate(ctx, t), (c2) => {
               if (s.burstId !== id) return
               c2.hit(DARK_TRAVEL, {
                 path: ['burst', 'decayDmg'],
@@ -373,7 +377,7 @@ export const kit = defineKit({
             })
         } else {
           for (const t of whiteTicks)
-            ctx.at(t, (c2) => {
+            ctx.at(atRate(ctx, t), (c2) => {
               if (s.burstId !== id) return
               c2.hit(0, {
                 path: ['burst', 'whiteDmg'],
@@ -402,7 +406,9 @@ export const kit = defineKit({
               })
         }
         // A4: the first 10 DoT ticks get the ATK-scaled bonus (a stack each)
-        const a4Ticks = (dark ? darkTicks : whiteTicks).slice(0, 10)
+        const a4Ticks = (dark ? darkTicks : whiteTicks)
+          .slice(0, 10)
+          .map((t) => atRate(ctx, t))
         ctx.buff(
           'Durin',
           ['Durin', 'a4Stack'],

@@ -77,6 +77,8 @@ const BLIND_POINTS = 4
 const BURST_EXTEND = 102
 
 interface KinichState {
+  /** `SimContext.timerScale`: the frame rate's change to the timers below */
+  timerScale: number
   /** C4: its Energy's 2.8 s ICD ends (Kinich's clock) */
   c4Ready: number
   /** The blessing ends at this frame (undefined: not in it) */
@@ -111,9 +113,10 @@ function settle(s: KinichState, t: number) {
   const until = Math.min(t, s.blessingEnd)
   const from = Math.max(s.pointsAt, s.buildFrom)
   if (until > from) {
+    const tick = POINTS_TICK * s.timerScale
     const ticks =
-      Math.floor((until - s.buildFrom) / POINTS_TICK) -
-      Math.floor((from - s.buildFrom) / POINTS_TICK)
+      Math.floor((until - s.buildFrom) / tick + 1e-9) -
+      Math.floor((from - s.buildFrom) / tick + 1e-9)
     s.points = Math.min(POINTS_MAX, s.points + ticks)
   }
   s.pointsAt = Math.max(s.pointsAt, until)
@@ -174,7 +177,11 @@ export const kit = defineKit({
       s.a1Ready = ctx.now + 48
     }
   },
+  onStart(ctx, s: KinichState) {
+    s.timerScale = ctx.timerScale
+  },
   init: (): KinichState => ({
+    timerScale: 1,
     c4Ready: -1,
     points: 0,
     pointsAt: 0,

@@ -171,7 +171,8 @@ export const kit = defineKit({
         const src = ctx.now
         s.heraldSrc = src
         s.heraldStart = ctx.now
-        s.heraldEnd = ctx.now + 901
+        // (the frame rate changes its duration, not its intervals)
+        s.heraldEnd = ctx.now + Math.round(900 * ctx.timerScale) + 1
         ctx.at(32, (c2) => {
           if (s.heraldSrc !== src) return
           // The Herald gives its owner a 17 s active flag on spawn (game data:

@@ -81,7 +81,12 @@ const DEFAULT_BEAMS = 3
  * Power Overdrive 19 frames later and the charge ends the frame after. `exit` is when the next
  * action can start (its end lag has passed by then).
  */
-export function sandroneChannel(decode: number, c1 = false, asked?: number) {
+export function sandroneChannel(
+  decode: number,
+  c1 = false,
+  asked?: number,
+  timerScale = 1
+) {
   const divisor = c1 ? 2 : 1
   let count = 0
   for (let n = 1; n <= Math.min(asked ?? DEFAULT_BEAMS, maxBeams(c1)); n++)
@@ -111,7 +116,14 @@ export function sandroneChannel(decode: number, c1 = false, asked?: number) {
     sweeps.push(t)
     t += SWEEP_TICKS[i % SWEEP_TICKS.length]
   }
-  return { exit, beams, sweeps, decode, reached }
+  const at = (t: number) => Math.round(t * timerScale)
+  return {
+    exit: at(exit),
+    beams: beams.map(at),
+    sweeps: sweeps.map(at),
+    decode,
+    reached: at(reached),
+  }
 }
 
 interface SandroneState {
@@ -295,7 +307,12 @@ function playAction(
           },
         }
       }
-      const channel = sandroneChannel(s.decode, c >= 1, action.beams)
+      const channel = sandroneChannel(
+        s.decode,
+        c >= 1,
+        action.beams,
+        ctx.timerScale
+      )
       if (!action.beams)
         ctx.note(
           c >= 1
@@ -489,8 +506,10 @@ function playAction(
     }
     case 'burst': {
       // Bombardment: 3 hits at 123f, 135f and 147f; the Convective Inhibition Ray at 177f
+      // (assumed: the frame rate's timer sets the time between them)
+      const shot = (d: number) => 123 + Math.round((d - 123) * ctx.timerScale)
       for (const delay of [123, 135, 147])
-        ctx.atCharacter('Sandrone', delay, (at) =>
+        ctx.atCharacter('Sandrone', shot(delay), (at) =>
           at.hit(0, {
             path: ['burst', 'bombardDmg'],
             tag: 'burst',
@@ -500,7 +519,7 @@ function playAction(
             label: 'Bombardment',
           })
         )
-      ctx.atCharacter('Sandrone', 177, (c2) =>
+      ctx.atCharacter('Sandrone', shot(177), (c2) =>
         radianceHit(c2, 'ray', 'burst', 'Convective Inhibition Ray', [
           {
             owner: 'Sandrone',

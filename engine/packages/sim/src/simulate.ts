@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InnateAura } from '@genshin-optimizer/gi/db'
 import { createEnergyPlan } from './energyWait'
 import { ENLIGHTENED_CHARACTERS } from './enlightened'
+import { frameRateNote, timerScale } from './frameRate'
 import { Health } from './health'
 import { sampleKitMeters } from './kitMeters'
 import { kitModels } from './kits'
@@ -138,6 +139,8 @@ export interface SimulationRequest {
    * each input as people play (`playerSkill.ts`)
    */
   playerSkill?: PlayerSkill
+  /** The target frame rate (`frameRate.ts`): it changes some kits' tick intervals. Default: 60 */
+  targetFps?: number
   target?: { radius: number; distance: number; maxHp?: number }
   /** The members' artifact sets (pieces), for set effects the simulation plays (Thundering Fury) */
   gear?: Partial<Record<CharacterKey, SimGear>>
@@ -230,6 +233,7 @@ function simulateWith(
     talents,
     swapFrames = 12,
     playerSkill,
+    targetFps,
     target = { radius: 2, distance: 2.4 },
     random = rotationRandom(0),
     sacrificialRandom = random,
@@ -323,8 +327,11 @@ function simulateWith(
     sacrificialRandom,
     swapFrames,
     target,
+    timerScale: timerScale(targetFps),
   })
   const { ctxAt, gearFx } = core
+  if (targetFps !== undefined && targetFps !== FPS)
+    notes.add(frameRateNote(targetFps, members))
 
   // (before the kits start, so they can set what depends on their starting HP; without the team's
   // stats only Bond of Life is kept, in Max HP units, as kits play by it)

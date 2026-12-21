@@ -6,6 +6,7 @@ import {
   KQMSIM,
   type NormalHit,
   normalString,
+  timerTicks,
   withHitlag,
 } from './common'
 
@@ -230,7 +231,7 @@ export const kit = defineKit({
             s.skillSrc !== src ||
             c2.characterFrame('TravelerCryo') >= s.skillUntil
           )
-            return
+            return false
           if (c2.radiance !== 'conduct')
             for (const d of [9, 22])
               c2.hit(d, {
@@ -242,9 +243,11 @@ export const kit = defineKit({
                 icdGroup: 'TravelerCryoIcicle',
                 label: 'Frostpierce Star',
               })
-          c2.atCharacter('TravelerCryo', 176, tick)
+          return true
         }
-        ctx.atCharacter('TravelerCryo', 178, tick)
+        timerTicks(ctx, 176, tick, 178, (at, delay, fn) =>
+          at.atCharacter('TravelerCryo', delay, fn)
+        )
         return {
           cooldown: { key: 'skill', frames: 900, delay: 17 },
           frames: 66,

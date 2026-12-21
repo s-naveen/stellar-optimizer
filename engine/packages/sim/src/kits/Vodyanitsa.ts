@@ -10,6 +10,7 @@ import {
   atkSpdAdjust,
   KQMSIM,
   type NormalHit,
+  timerTicks,
   turretParticles,
   turretReady,
 } from './common'
@@ -336,7 +337,7 @@ function vodyanitsaAct(
         at.at(90, heal)
       }
       const attack = (at: SimContext) => {
-        if (id !== s.skillId || at.now >= s.skillEnd) return
+        if (id !== s.skillId || at.now >= s.skillEnd) return false
         at.hit(0, {
           path: ['skill', 'hornDmg'],
           tag: 'skill',
@@ -351,10 +352,11 @@ function vodyanitsaAct(
           at.at(0, (after) => {
             s.c2End = after.now + 300
           })
-        at.at(180, attack)
+        return true
       }
       c.at(136, heal)
-      c.at(226, attack)
+      // (the frame rate changes the Horn's interval; the heals' is not measured)
+      timerTicks(c, 180, attack, 226)
       return {
         frames: 56,
         framesInto: { wait: 32 },

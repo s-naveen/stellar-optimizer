@@ -210,6 +210,13 @@ export function kqmRunNotes({
         ms: timingPing(timing),
       })
     )
+  if (timing.targetFps !== undefined)
+    notes.push(
+      t('page_team:teamOpt.versions.frameRate', {
+        defaultValue: '{{fps}} FPS',
+        fps: timing.targetFps,
+      })
+    )
   if (timing.playerSkill && timing.playerSkill !== 'pro')
     notes.push(
       t('page_team:teamOpt.versions.playerSkill', {

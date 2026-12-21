@@ -136,12 +136,13 @@ function summonDance(
   ctx.at(firstDelay, (c2) => danceTick(c2, s, version, first))
 }
 
-/** One Dance Double move; the next one is scheduled after this one */
+/** One Dance Double move, then the next from when this one was `due` (so rounding does not add up) */
 function danceTick(
   ctx: SimContext,
   s: OdetteState,
   version: number,
-  move: DanceMove
+  move: DanceMove,
+  due = ctx.now
 ) {
   if (version !== s.danceVersion || ctx.now >= s.danceEnd) return
   ctx.hit(0, {
@@ -174,7 +175,10 @@ function danceTick(
       ],
     })
   }
-  ctx.at(MOVE_GAP[move], (c2) => danceTick(c2, s, version, NEXT_MOVE[move]))
+  const next = due + MOVE_GAP[move] * ctx.timerScale
+  ctx.at(Math.round(next) - ctx.now, (c2) =>
+    danceTick(c2, s, version, NEXT_MOVE[move], next)
+  )
 }
 
 function openCoda(

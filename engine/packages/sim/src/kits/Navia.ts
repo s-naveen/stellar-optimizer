@@ -282,9 +282,9 @@ export const kit = defineKit({
         })
         let tick = 0
         let next = 0
-        for (let i = 0; i <= 720; i += next) {
+        for (let i = 0; Math.round(i * ctx.timerScale) <= 720; i += next) {
           tick++
-          const d = 154 + i + 9
+          const d = 154 + Math.round(i * ctx.timerScale) + 9
           ctx.hit(d, {
             path: ['burst', 'supportDmg'],
             tag: 'burst',

@@ -112,7 +112,9 @@ export const kit = defineKit({
   nightsoul(ctx, s: IfaState) {
     return {
       active: s.ns && ctx.now < s.nsEnd,
-      points: s.ns ? Math.max(0, ((s.nsEnd - ctx.now) * 80) / NS_FRAMES) : 0,
+      points: s.ns
+        ? Math.max(0, ((s.nsEnd - ctx.now) * 80) / (NS_FRAMES * ctx.timerScale))
+        : 0,
       max: 80,
     }
   },
@@ -332,7 +334,7 @@ export const kit = defineKit({
         }
         // Elemental Skill: Nightsoul Blessing, ending by its points (the cooldown starts then)
         s.ns = true
-        s.nsEnd = ctx.now + NS_FRAMES
+        s.nsEnd = ctx.now + Math.round(NS_FRAMES * ctx.timerScale)
         scheduleNsEnd(ctx, s)
         ctx.note(
           'Ifa: C1 energy refunds are not included in damage comparisons.'
@@ -404,7 +406,7 @@ export const kit = defineKit({
       case 'dash':
         if (s.ns) {
           // a dash costs 13.5 points of blessing
-          s.nsEnd -= NS_DASH
+          s.nsEnd -= NS_DASH * ctx.timerScale
           const into: ActionResult['framesInto'] = {
             normal: 17,
             burst: 15,

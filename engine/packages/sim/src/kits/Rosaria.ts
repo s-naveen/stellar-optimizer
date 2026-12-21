@@ -217,8 +217,9 @@ export const kit = defineKit({
         const dur = c >= 2 ? 750 : 510
         ctx.atCharacter('Rosaria', 56, (at) => {
           const snapshot = { t: at.now, onField: at.onField }
-          for (let i = 120; i < dur; i += 120)
-            at.hit(i, {
+          const blast = 120 * at.timerScale
+          for (let k = 1; Math.round(k * blast) < dur; k++)
+            at.hit(Math.round(k * blast), {
               path: ['burst', 'dotDmg'],
               tag: 'burst',
               element: 'cryo',

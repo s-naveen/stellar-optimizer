@@ -303,7 +303,10 @@ export const kit = defineKit({
     }
     const token = ++s.swapToken
     if (to === 'Nicole') return
-    const delay = HEXEREI_CHARACTERS.includes(to) ? 0 : 180
+    const delay = HEXEREI_CHARACTERS.includes(to)
+      ? 0
+      : // (the frame rate changes the 3 s she observes)
+        Math.round(180 * ctx.timerScale)
     ctx.atCharacter('Nicole', delay, (c) => {
       if (token !== s.swapToken || c.now >= s.graceEnd) return
       // (the member on the field's until they leave it or the Grace ends, as gcsim's StatMod on

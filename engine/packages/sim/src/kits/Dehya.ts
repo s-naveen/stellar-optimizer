@@ -507,7 +507,7 @@ export const kit = defineKit({
       hit.t <= s.dotUntil
     )
       return
-    s.dotUntil = hit.t + 150
+    s.dotUntil = hit.t + Math.round(150 * ctx.timerScale)
     // its particle: 1 per DoT (kqmsim skill.go, under the DoT's 2.5 s ICD)
     turretParticles(ctx, 2, 1, 'Dehya')
     if (ctx.constellation('Dehya') >= 2)

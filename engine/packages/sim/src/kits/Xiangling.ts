@@ -131,8 +131,11 @@ export const kit = defineKit({
       }
       case 'skill': {
         // Guoba's flames: the first at frame 126, then every 100 frames while it lasts, all with
-        // the stats Guoba snapshotted when it appeared (frame 13)
-        for (const t of [126, 226, 326, 426]) {
+        // the stats Guoba snapshotted when it appeared (frame 13); it lasts 438
+        const flameAt = (k: number) =>
+          126 + Math.round(100 * k * ctx.timerScale)
+        for (let k = 0; flameAt(k) < 13 + 438; k++) {
+          const t = flameAt(k)
           ctx.hit(t, {
             path: ['skill', 'press'],
             tag: 'skill',
@@ -183,8 +186,9 @@ export const kit = defineKit({
           })
         const duration = ctx.constellation('Xiangling') >= 4 ? 14 * 60 : 10 * 60
         ctx.atCharacter('Xiangling', 56, (c) => {
-          for (let d = 0; d <= duration; d += 73)
-            c.hit(d, {
+          const spin = 73 * c.timerScale
+          for (let k = 0; Math.round(k * spin) <= duration; k++)
+            c.hit(Math.round(k * spin), {
               path: ['burst', 'dmgNado'],
               tag: 'burst',
               element: 'pyro',

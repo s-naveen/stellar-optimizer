@@ -10,18 +10,20 @@ export function createVerdantDew(core: ReactionCore) {
   let dew = 0
   let moonridgeDew = 0
   let dewFrame = 0
+  let timerScale = 1
   const dewAt = (t: number) => {
     for (; dewFrame < t; dewFrame++)
       if (dew < 3 && dewFrame <= dewUntil) {
-        dewPartial += dewRate(dewFrame)
-        if (dewPartial >= 146) {
+        dewPartial += dewRate(dewFrame) / timerScale
+        if (dewPartial >= 146 - 1e-6) {
           dew++
           dewPartial = 0
         }
       }
     return dew
   }
-  const openDew = (end: number) => {
+  const openDew = (end: number, scale: number) => {
+    timerScale = scale
     dewUntil = end
   }
   const addMoonridgeDew = () => {
