@@ -19,7 +19,7 @@
   "libs/gi/page-team/src/TeamOptimize/ResultSheet.tsx": 1182,
   "libs/gi/page-team/src/TeamOptimize/RotationCompare.tsx": 2543,
   "libs/gi/page-team/src/TeamOptimize/RotationInline.tsx": 953,
-  "libs/gi/page-team/src/TeamOptimize/RotationSearch.tsx": 1712,
+  "libs/gi/page-team/src/TeamOptimize/RotationSearch.tsx": 1583,
   "libs/gi/page-team/src/TeamOptimize/RotationTimeline.tsx": 3065,
   "libs/gi/page-team/src/TeamOptimize/RotationWriter.tsx": 3217,
   "libs/gi/page-team/src/TeamOptimize/RunDialog.tsx": 1337,
@@ -33,7 +33,6 @@
   "libs/gi/page-team/src/TeamOptimize/rotationScenarioRun.ts": 1598,
   "libs/gi/page-team/src/TeamOptimize/ui.tsx": 879,
   "libs/gi/ui/src/components/artifact/editor/index.tsx": 948,
-  "libs/gi/ui/src/components/character/CharacterSelectionModal.tsx": 1018,
   "libs/gi/ui/src/components/character/buildCard/renderBuildCard.tsx": 1176,
   "libs/gi/ui/src/util/teamLink.ts": 1138
 }

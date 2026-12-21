@@ -86,6 +86,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { GcsimDialog } from '../gcsim/GcsimDialog'
 import { AttackEditor } from './AttackEditor'
 import { useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
@@ -174,6 +175,7 @@ import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView, useTeamOpt } from './useTeamOpt'
 import { useWriterPreview } from './useWriterPreview'
 import {
+  GcsimExportButton,
   GcsimImportButton,
   SyntaxHelpButton,
   ToolbarGroup,
@@ -843,6 +845,7 @@ function WriterModal({
       : insertWord(inputRef.current, text, word, setText)
   const [syntaxOpen, setSyntaxOpen] = useState(false)
   // Import from gcsim: its text, and where a paste into a rotation box would have gone
+  const [gcsimExport, setGcsimExport] = useState(false)
   const [gcsim, setGcsim] = useState<
     | {
         text: string
@@ -1651,6 +1654,16 @@ function WriterModal({
                               </Button>
                             )}
                         </ToolbarGroup>
+                        {!!text.trim() && (
+                          <ToolbarGroup
+                            label={t('teamOpt.writer.shareGroup', 'Share')}
+                          >
+                            <GcsimExportButton
+                              onClick={() => setGcsimExport(true)}
+                              open={gcsimExport}
+                            />
+                          </ToolbarGroup>
+                        )}
                         {searchButton && (
                           <ToolbarGroup
                             label={t('teamOpt.writer.toolsGroup', 'Tools')}
@@ -1845,6 +1858,18 @@ function WriterModal({
                     constellations={ownTeam.constellations}
                   />
                 )}
+                <GcsimDialog
+                  open={gcsimExport}
+                  onClose={() => setGcsimExport(false)}
+                  teamId={teamId}
+                  rotation={{
+                    text,
+                    opener: openerShown ? openerText : '',
+                    names,
+                    timing,
+                    kqm: isKqm,
+                  }}
+                />
                 {gcsim && (
                   <GcsimImportDialog
                     names={names}
