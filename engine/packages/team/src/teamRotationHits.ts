@@ -275,6 +275,7 @@ export function attackHitData(
   if (!attack.reactionContributors?.length)
     return {
       target,
+      team: ui,
       hit: formula ? target.get(formula) : undefined,
       ...(rolls &&
         formula && {
@@ -323,6 +324,7 @@ export function attackHitData(
     ).value
   return {
     target,
+    team: ui,
     hit,
     shared: { contributors, own: formula ? target.get(formula) : undefined },
     ...(rolls && {
@@ -335,6 +337,8 @@ export function attackHitData(
 export interface AttackHitData {
   /** The attacker's data during the hit */
   target: UIData
+  /** Each member's data then, without the attack's own layer: where what they give is read */
+  team: ReturnType<typeof uiDataForTeam>
   /** The hit's damage, with its formula */
   hit: CalcResult | undefined
   /**

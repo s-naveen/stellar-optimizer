@@ -190,50 +190,42 @@ export interface StatGain {
   value: number
 }
 
-/** Stats whose final value follows from others' (ATK from ATK% and flat ATK, and so on) */
-const derived: Record<string, readonly string[]> = {
-  atk: ['atk', 'atk_'],
-  hp: ['hp', 'hp_'],
-  def: ['def', 'def_'],
-}
+/** Stats made of a base, a percentage of it and a flat part */
+const ofBase: readonly string[] = ['atk', 'hp', 'def']
 
 /**
- * What a buff gives a member, exactly: its stats with the buff up (`on`) against without it
- * (`off`). The stats before conversions (as the buffs add them: ATK%, CRIT DMG, an enemy's RES);
- * then the final ones a buff adds to directly (e.g. ATK from a teammate's HP), when nothing it
- * follows from changed.
+ * What a buff gives a member, exactly: its final stats with the buff up (`on`) against without it
+ * (`off`), what a teammate's or its own conversion adds to them included. ATK, HP and DEF: their
+ * flat part (their percentage is a stat of its own).
  */
 export function statGains(on: UIData, off: UIData): StatGain[] {
-  const changed = (a: number, b: number) =>
-    Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))
   const numberAt = (data: UIData, node: unknown) => {
-    const value = data.get(node as never).value
+    const value = node && data.get(node as never).value
     return typeof value === 'number' ? value : 0
   }
-  const gains: StatGain[] = []
   const premod = uiInput.premod as Record<string, unknown>
-  for (const key of Object.keys(premod)) {
-    const a = numberAt(on, premod[key])
-    const b = numberAt(off, premod[key])
-    if (changed(a, b)) gains.push({ key, value: a - b })
-  }
   const total = uiInput.total as Record<string, unknown>
-  for (const key of Object.keys(total)) {
-    const from = derived[key] ?? [key]
-    if (gains.some((g) => from.includes(g.key))) continue
-    const a = numberAt(on, total[key])
-    const b = numberAt(off, total[key])
-    if (changed(a, b)) gains.push({ key, value: a - b })
-  }
-  // Flat ATK (HP, DEF) that only follows from the ATK% (HP%, DEF%) it gives (its share of the
-  // base), and what has no name of its own (internal values): not listed
   const base = uiInput.base as Record<string, unknown>
-  return gains.filter(({ key, value }) => {
-    if (!KeyMap.getStr(key)) return false
-    const percent = derived[key] && gains.find((g) => g.key === `${key}_`)
-    if (!percent) return true
-    return changed(value, numberAt(on, base[key]) * percent.value)
-  })
+  return [...new Set([...Object.keys(premod), ...Object.keys(total)])].flatMap(
+    (key) => {
+      // (internal values have no name of their own)
+      if (!KeyMap.getStr(key)) return []
+      const node = total[key] ?? premod[key]
+      const a = numberAt(on, node)
+      const b = numberAt(off, node)
+      const percent = ofBase.includes(key) && total[`${key}_`]
+      const value =
+        a -
+        b -
+        (percent
+          ? numberAt(on, base[key]) *
+            (numberAt(on, percent) - numberAt(off, percent))
+          : 0)
+      return Math.abs(value) > 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))
+        ? [{ key, value }]
+        : []
+    }
+  )
 }
 
 /**
