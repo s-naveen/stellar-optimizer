@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { decodeTeamLink } from '@genshin-optimizer/gi/team-link'
+import type { TeamLinkJson } from '@genshin-optimizer/gi/team-link'
+import { teamLinkFromText } from '@genshin-optimizer/gi/team-link'
 import { describe, expect, it } from 'vitest'
 import type { AgentProgress, TeamInput } from '../catalog'
 import { knownRotation } from '../knownTeams'
@@ -162,10 +163,10 @@ describe('an answer to four names', () => {
     expect(steps.map(({ progress }) => progress)).toEqual(
       steps.map(({ progress }) => progress).sort((a, b) => a - b)
     )
-    expect(link).toMatch(/^https:\/\/stellaroptimizer\.com\//)
-    expect(
-      decodeTeamLink(new URLSearchParams(link!.split('?')[1]).get('data')!)
-    ).toMatchObject({ source: { name: 'Claude Code' } })
+    expect(link).toMatch(/^https:\/\/stellaroptimizer\.com\/#\/t\/z\./)
+    expect(teamLinkFromText(link!)).toMatchObject({
+      source: { name: 'Claude Code' },
+    })
 
     // sent back as it came, it is the same team; with one thing changed, only that differs
     expect((await simulate(team)).dps).toBe(dps)
@@ -174,6 +175,33 @@ describe('an answer to four names', () => {
     const changed = await simulate(c2)
     expect(changed.dps).toBeGreaterThan(dps)
     expect(changed.team).toEqual(c2)
+  })
+
+  it('has a link that opens where the team has this DPS', async () => {
+    const opensOn = async (team: TeamInput) => {
+      const { data, link } = await agent.call('simulate_team', team)
+      const { teams } = teamLinkFromText(link!) as TeamLinkJson
+      return { tab: teams[0]!.tab, team: data['team'] as unknown as TeamInput }
+    }
+    const [raiden, ...others] = NATIONAL
+    const { tab, team } = await opensOn({ members: NATIONAL })
+    expect(tab).toBeUndefined()
+    expect((await opensOn(team)).tab).toBeUndefined()
+    // another weapon with substats that were for the one before, and a set pair that is not the best
+    const changed = structuredClone(team)
+    changed.members[0]!.weapon = { name: 'Engulfing Lightning', refinement: 1 }
+    expect((await opensOn(changed)).tab).toBe('optimize')
+    const sets = { Crimson: 2, Noblesse: 2 }
+    const pair = others.map((member) =>
+      member.character === 'Xiangling'
+        ? { ...member, artifacts: { sets } }
+        : member
+    )
+    expect((await opensOn({ members: [raiden!, ...pair] })).tab).toBe(
+      'optimize'
+    )
+    const own = { ...raiden!, stats: { critRate_: 70, critDMG_: 140 } }
+    expect((await opensOn({ members: [own, ...others] })).tab).toBe('optimize')
   })
 
   it('keeps what was given, and finds a rotation where none is known', async () => {

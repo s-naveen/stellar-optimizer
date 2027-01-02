@@ -7,6 +7,7 @@ export {
 export { createTeamFromLink, teamLinkBuildTc } from './create'
 export type {
   TeamLinkJson,
+  TeamLinkLock,
   TeamLinkMemberJson,
   TeamLinkTeamJson,
 } from './format'
@@ -18,6 +19,7 @@ export {
   TEAM_LINK_PARAM,
   TEAM_LINK_PATH,
   TEAM_LINK_VERSION,
+  teamCopyUrl,
   teamLinkFromText,
   teamLinkUrl,
 } from './format'

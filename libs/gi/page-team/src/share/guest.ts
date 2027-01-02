@@ -1,6 +1,7 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, packTeamAttacks } from '@genshin-optimizer/gi/db'
+import type { TeamLinkTeam } from '@genshin-optimizer/gi/team-link'
 import { isGuideTeam, TeamShareError } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
@@ -92,6 +93,12 @@ function calculated(guest: Guest): Guest {
   return guest
 }
 
+/** Where a team opens that is no player's own: a guide's has its numbers on the KQM tab */
+function tabOf(shareId: string, { tab }: TeamLinkTeam): SharedTab {
+  if (isGuideTeam(shareId)) return 'kqm'
+  return isGiven(shareId) ? (tab ?? 'kqm') : 'optimize'
+}
+
 async function openShared(
   own: ArtCharDatabase,
   shareId: string,
@@ -109,9 +116,7 @@ async function openShared(
       ...settings,
       source: link.source,
     }))
-  // (a guide's or the DPS calculator's team has its numbers on the KQM tab)
-  const isCalculated = isGuideTeam(shareId) || isGiven(shareId)
-  const tab = whole?.tab ?? (isCalculated ? 'kqm' : 'optimize')
+  const tab = whole?.tab ?? tabOf(shareId, team)
   return { status: 'ready', ...calculated({ database, teamId, tab }) }
 }
 

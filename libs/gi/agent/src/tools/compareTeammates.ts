@@ -1,6 +1,6 @@
 import { likelyMain } from '@genshin-optimizer/engine/optimizers/rotation'
 import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, RefinementKey } from '@genshin-optimizer/gi/consts'
 import { signatureWeapons } from '@genshin-optimizer/gi/consts'
 import type { VersionCombo } from '@genshin-optimizer/gi/team-play'
 import {
@@ -24,7 +24,7 @@ import {
   withStandardBuilds,
   withStandardSubstats,
 } from '../standardBuilds'
-import type { AskedMember, WholeTeam } from '../team'
+import type { AskedMember, AskedTeam, WholeTeam } from '../team'
 import { askedTeam, keysOf, rotationNames, usualMember } from '../team'
 import { scratchTeam } from '../teamDatabase'
 import { assumptionsOf, buildsNote } from './simulateTeam'
@@ -48,6 +48,23 @@ interface Compared {
   run: StandardBuildsRun
   isQuick: boolean
 }
+
+/** A team compared, the signature weapons it was given said of its members */
+const withSignatures = ({ team, signature }: Compared): AskedTeam => ({
+  ...team,
+  members: team.members.map((member) => {
+    const key = signatureWeapons[member.characterKey]
+    const refinement = signature[member.characterKey]
+    if (!key || !refinement) return member
+    const weapon = {
+      key,
+      refinement: refinement as RefinementKey,
+      level: 90,
+      ascension: 6,
+    }
+    return { ...member, build: { ...member.build, weapon } }
+  }),
+})
 
 /** Teams with other members, constellations or signature weapons, against the one they come from */
 export async function compareTeammates(
@@ -223,7 +240,14 @@ export async function compareTeammates(
   const shown = await playedAnswer(
     withStandardBuilds(best.team, best.run.result),
     call,
-    buildsNote(input, asked)
+    {
+      asked: withSignatures(best),
+      run:
+        best.isQuick || Object.keys(best.signature).length
+          ? undefined
+          : best.run,
+      builds: buildsNote(input, asked),
+    }
   )
   const memberText = (
     { characterKey: key, constellation }: AskedMember,

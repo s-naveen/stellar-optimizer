@@ -9,6 +9,7 @@ import {
   decodeTeamLink,
   encodeTeamLink,
   readTeamLink,
+  teamCopyUrl,
   teamLinkFromText,
   teamLinkOwnGear,
   teamLinkUrl,
@@ -78,6 +79,12 @@ describe('team links', () => {
       `https://stellaroptimizer.com/#/teams/import?data=${payload}`
     )
     expect(teamLinkFromText(url)).toEqual(data)
+    const copy = teamCopyUrl('https://stellaroptimizer.com', payload)
+    expect(copy).toBe(`https://stellaroptimizer.com/#/t/${payload}`)
+    expect(teamLinkFromText(copy)).toEqual(data)
+    expect(
+      teamLinkFromText('https://stellaroptimizer.com/#/t/aBc12345')
+    ).toBeUndefined()
     expect(teamLinkFromText(JSON.stringify(data))).toEqual(data)
     expect(teamLinkFromText('{"teamExportVersion":2}')).toBeUndefined()
     // a short link stays short: a 4-member team with its rotation in about 1 KB
@@ -447,6 +454,52 @@ describe('team links', () => {
     expect(database.teams.get(teamId)!.teamOpt!.kqm!.lockedWeapons).toEqual({
       Xingqiu: [{ key: 'SacrificialSword', refinement: 3 }],
     })
+  })
+
+  it('…and to the sets and main stats, where it can', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const data = link()
+    const [raiden, , xingqiu] = data.teams[0].members
+    raiden.artifacts!.locked = ['sets', 'sands', 'flower' as never]
+    xingqiu.artifacts = {
+      sets: { NoblesseOblige: 2, GildedDreams: 1 },
+      mainStats: { goblet: 'hydro_dmg_' },
+      locked: ['sets', 'goblet'],
+    }
+    const [{ team, problems }] = readTeamLink(data).teams
+    expect(problems).toMatchObject([
+      {
+        code: 'choice',
+        at: 'teams[0].members[0].artifacts.locked',
+        value: 'flower',
+      },
+    ])
+    const teamId = createTeamFromLink(database, team!, { buildName: '' })
+    const { kqm } = database.teams.get(teamId)!.teamOpt!
+    expect(kqm!.lockedSets).toEqual({ RaidenShogun: ['EmblemOfSeveredFate'] })
+    expect(kqm!.lockedMains).toEqual({
+      RaidenShogun: { sands: 'enerRech_' },
+      Xingqiu: { goblet: 'hydro_dmg_' },
+    })
+  })
+
+  it('says where a copy of the team opens', () => {
+    const read = (tab: unknown) => {
+      const data = link()
+      data.teams[0].tab = tab as never
+      return readTeamLink(data).teams[0]
+    }
+    expect(read('optimize')).toMatchObject({
+      team: { tab: 'optimize' },
+      problems: [],
+    })
+    for (const usual of ['kqm', undefined])
+      expect(read(usual)).toMatchObject({ problems: [] })
+    const { team, problems } = read('simulator')
+    expect(team!.tab).toBeUndefined()
+    expect(problems).toMatchObject([
+      { code: 'choice', at: 'teams[0].tab', value: 'simulator', used: 'kqm' },
+    ])
   })
 
   it('tags the team as imported, and Optimize team moves the members the player has to their own gear', () => {

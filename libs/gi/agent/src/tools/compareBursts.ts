@@ -266,7 +266,10 @@ export async function compareBurstUse(
     ...withStandardBuilds(team, top.builds.result as never),
     rotation: textOf(top),
   }
-  const shown = await playedAnswer(best, call, buildsNote(input, asked))
+  const shown = await playedAnswer(best, call, {
+    asked,
+    builds: buildsNote(input, asked),
+  })
   const asIs = ways.find(({ plan }) => !plan.key)
   const listed = ways.slice(0, LISTED).map((way) => ({
     changes: changesOf(way.plan),

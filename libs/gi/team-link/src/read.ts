@@ -25,10 +25,12 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
+import type { TeamLinkLock } from './format'
 import {
   isObject,
   TEAM_LINK_FORMAT,
   TEAM_LINK_LIMITS,
+  TEAM_LINK_LOCKS,
   TEAM_LINK_VERSION,
 } from './format'
 import { readFight } from './readFight'
@@ -191,6 +193,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
       'fight',
       'buffs',
       'reference',
+      'tab',
       'extensions',
     ],
     base,
@@ -287,6 +290,13 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
       const weapon = isObject(m['weapon']) ? m['weapon'] : {}
       if (bool(weapon['locked'], `${at}.weapon.locked`))
         member.isWeaponLocked = true
+      const artifacts = isObject(m['artifacts']) ? m['artifacts'] : {}
+      const locked = readLocks(
+        artifacts['locked'],
+        `${at}.artifacts.locked`,
+        problem
+      )
+      if (locked.length) member.lockedArtifacts = locked
     }
     members.push(member)
   })
@@ -300,6 +310,16 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
   }
   const teamUrl = url(raw['url'], `${base}.url`, problems)
   if (teamUrl) team.url = teamUrl
+  const { tab } = raw
+  if (tab === 'optimize') team.tab = tab
+  else if (tab !== undefined && tab !== 'kqm')
+    problem({
+      level: 'warning',
+      code: 'choice',
+      at: `${base}.tab`,
+      value: String(tab),
+      used: 'kqm',
+    })
 
   const rotation = raw['rotation']
   if (rotation !== undefined) {
@@ -449,6 +469,25 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
     name: team.name,
     problems,
   }
+}
+
+function readLocks(
+  value: unknown,
+  at: string,
+  problem: (p: Omit<TeamLinkProblem, 'team'>) => void
+): TeamLinkLock[] {
+  if (value === undefined) return []
+  const written: unknown[] = Array.isArray(value) ? value : [value]
+  for (const one of written)
+    if (!(TEAM_LINK_LOCKS as readonly unknown[]).includes(one))
+      problem({
+        level: 'warning',
+        code: 'choice',
+        at,
+        value: String(one),
+        used: '-',
+      })
+  return TEAM_LINK_LOCKS.filter((lock) => written.includes(lock))
 }
 
 function readBuild(

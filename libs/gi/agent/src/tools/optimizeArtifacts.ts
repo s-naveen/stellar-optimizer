@@ -470,7 +470,9 @@ export async function optimizeArtifacts(
     return ranked ? [othersOf(database, key, ranked, names)] : []
   })
   equip(database, found)
-  const after = await playedAnswer(worn(), call, 'Optimized with own artifacts')
+  const after = await playedAnswer(worn(), call, {
+    builds: 'Optimized with own artifacts',
+  })
   const gain = after.outcome.dps / before.outcome.dps - 1
   const gainPercent = Math.round(gain * 1000) / 10
   const assumptions = source ? [rotationNote(source)] : []

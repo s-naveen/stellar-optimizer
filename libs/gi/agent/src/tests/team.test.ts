@@ -137,9 +137,7 @@ describe('a team as an agent writes it', () => {
       { character: 'Keqing', weapon: { name: 'Skyward Blade' } },
     ]
     expect(
-      askedTeam({ members }, names).members.map(
-        ({ build }) => build.weapon?.refinement
-      )
+      asked({ members }).members.map(({ build }) => build.weapon?.refinement)
     ).toEqual([5, 1])
   })
 
@@ -157,7 +155,7 @@ describe('a team as an agent writes it', () => {
     expect(xiangling).toMatchObject({ level: 80, ascension: 5 })
   })
 
-  it('has the weapons locked that builds were found for, in its link', () => {
+  it('says in its link what builds were found for, for the KQM tab to keep to', () => {
     const found = (weapon: string) => ({
       weapon: { key: weapon, refinement: 5 },
       sets: { NoblesseOblige: 4 },
@@ -168,21 +166,39 @@ describe('a team as an agent writes it', () => {
       Bennett: found('FavoniusSword'),
       Xiangling: found('TheCatch'),
     }
-    const members = [
-      { character: 'Bennett', weapon: { name: 'Aquila Favonia' } },
-      { character: 'Xiangling' },
-    ]
-    const filled = withStandardBuilds(asked({ members }), { builds } as never)
-    expect(teamJson(filled, names).teams[0]!.members).toMatchObject([
-      { weapon: { key: 'AquilaFavonia', locked: true } },
-      { weapon: { key: 'TheCatch', refinement: 5 } },
-    ])
-    const [, { weapon }] = teamJson(filled, names).teams[0]!.members
-    expect(weapon).not.toHaveProperty('locked')
-    // (sent back whole, nobody knows any more which were given)
-    const again = asked(teamInputOf(filled, names))
-    for (const { weapon } of teamJson(again, names).teams[0]!.members)
-      expect(weapon).not.toHaveProperty('locked')
+    const given = asked({
+      members: [
+        {
+          character: 'Bennett',
+          weapon: { name: 'Aquila Favonia' },
+          artifacts: { goblet: 'pyro_dmg_' },
+        },
+        { character: 'Xiangling', artifacts: { sets: { Emblem: 4 } } },
+      ],
+    })
+    const filled = withStandardBuilds(given, { builds } as never)
+    const linked = teamJson(filled, names, { kept: given.members })
+    const [bennett, xiangling] = linked.teams[0]!.members
+    expect(bennett).toMatchObject({
+      weapon: { key: 'AquilaFavonia', locked: true },
+      artifacts: {
+        sets: { NoblesseOblige: 4 },
+        mainStats: { sands: 'atk_', goblet: 'pyro_dmg_' },
+        locked: ['goblet'],
+      },
+    })
+    expect(xiangling).toMatchObject({
+      weapon: { key: 'TheCatch', refinement: 5 },
+      artifacts: { sets: { EmblemOfSeveredFate: 4 }, locked: ['sets'] },
+    })
+    expect(xiangling!.weapon).not.toHaveProperty('locked')
+    const { teams, problems } = readTeamLink(
+      decodeTeamLink(encodeTeamLink(linked))
+    )
+    expect([...problems, ...teams[0]!.problems]).toEqual([])
+    expect(
+      teams[0]!.team!.members.map(({ lockedArtifacts }) => lockedArtifacts)
+    ).toEqual([['goblet'], ['sets']])
   })
 
   it('is told what is wrong', () => {

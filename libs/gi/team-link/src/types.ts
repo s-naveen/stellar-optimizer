@@ -14,6 +14,7 @@ import type {
   TeamOpt,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
+import type { TeamLinkLock } from './format'
 
 /**
  * Something wrong with a link or a team in it. An error keeps the team (or the whole link, without
@@ -75,12 +76,16 @@ export interface TeamLinkMember {
   build?: TeamLinkBuild
   /** KQM's settings keep to the weapon of its build */
   isWeaponLocked?: true
+  /** …and to these of its artifacts */
+  lockedArtifacts?: TeamLinkLock[]
   minEnergyRecharge?: number
 }
 export interface TeamLinkTeam {
   name: string
   description: string
   url?: string
+  /** A copy of it opens there instead of on KQM Theorycrafting */
+  tab?: 'optimize'
   members: TeamLinkMember[]
   rotation?: {
     text: string

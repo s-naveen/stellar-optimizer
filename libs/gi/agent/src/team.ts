@@ -24,6 +24,7 @@ import type { DirectStatKey } from '@genshin-optimizer/gi/db'
 import { getArtSetStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type {
   TeamLinkJson,
+  TeamLinkLock,
   TeamLinkMemberJson,
 } from '@genshin-optimizer/gi/team-link'
 import {
@@ -50,8 +51,6 @@ export interface AskedBuild {
     level: number
     ascension: number
   }
-  /** What else it has was found for its weapon, which was given */
-  isWeaponGiven?: true
   sets?: Partial<Record<ArtifactSetKey, number>>
   mains: Partial<Record<MainSlot, MainStatKey>>
   substats?: Partial<Record<SubstatKey, number>>
@@ -118,19 +117,21 @@ const mostAscended = (level: number) =>
 const comesInFiveStars = (key: ArtifactSetKey) =>
   Math.max(...getArtSetStat(key).rarities) >= 5
 
-/**
- * The best pieces the sets come in: 4★ ones at +16 for a set that has no 5★, the flower and plume
- * first (`kqmPieceIsFour`), but for what is `said` of some
- */
-function bestPieces(
-  { sets, fiveStarSlot = 'circlet' }: AskedBuild,
-  said: AskedBuild['pieces'] = {}
-) {
-  const fourStars = Object.entries(sets ?? {}).reduce(
+/** How many of a build's pieces are 4★: those of a set that has no 5★ */
+export const fourStarPieces = ({ sets }: AskedBuild) =>
+  Object.entries(sets ?? {}).reduce(
     (sum, [key, count]) =>
       comesInFiveStars(key as ArtifactSetKey) ? sum : sum + count,
     0
   )
+
+/**
+ * The best pieces the sets come in: 4★ ones at +16 for a set that has no 5★, the flower and plume
+ * first (`kqmPieceIsFour`), but for what is `said` of some
+ */
+function bestPieces(build: AskedBuild, said: AskedBuild['pieces'] = {}) {
+  const { fiveStarSlot = 'circlet' } = build
+  const fourStars = fourStarPieces(build)
   const orderOf = (slot: ArtifactSlotKey) => {
     const { rarity } = said[slot] ?? {}
     return rarity ? (rarity < 5 ? -1 : 1) : 0
@@ -320,7 +321,6 @@ export function filledBuild(
       level: 90,
       ascension: MAX_ASCENSION,
     },
-    ...(asked.weapon && { isWeaponGiven: true }),
     sets: asked.sets ?? found.sets,
     mains: {
       sands: found.mains.sands,
@@ -360,9 +360,15 @@ const linkWeapon = (
   ...(locked && { locked }),
 })
 
-function linkMember(member: AskedMember): TeamLinkMemberJson {
-  const { build } = member
+function linkMember(
+  { build, ...member }: AskedMember,
+  kept: AskedBuild = { mains: {} }
+): TeamLinkMemberJson {
   const pieces = lowerPieces(build)
+  const locked: TeamLinkLock[] = [
+    ...(kept.sets ? (['sets'] as const) : []),
+    ...mainSlots.filter((slot) => kept.mains[slot]),
+  ]
   return {
     character: member.characterKey,
     ...(member.level !== 90 && {
@@ -372,7 +378,7 @@ function linkMember(member: AskedMember): TeamLinkMemberJson {
     constellation: member.constellation,
     talents: member.talent,
     ...(build.weapon && {
-      weapon: linkWeapon(build.weapon, build.isWeaponGiven),
+      weapon: linkWeapon(build.weapon, kept.weapon && true),
     }),
     ...((build.sets || build.substats || !isEmpty(build.mains)) && {
       artifacts: {
@@ -380,6 +386,7 @@ function linkMember(member: AskedMember): TeamLinkMemberJson {
         ...(!isEmpty(build.mains) && { mainStats: build.mains }),
         ...(build.substats && { substats: build.substats }),
         ...(pieces && { pieces }),
+        ...(locked.length && { locked }),
       },
     }),
     ...(build.stats && { stats: build.stats }),
@@ -390,7 +397,17 @@ function linkMember(member: AskedMember): TeamLinkMemberJson {
 export function teamJson(
   team: AskedTeam,
   names: AgentNames,
-  { builds = true }: { builds?: boolean } = {}
+  {
+    builds = true,
+    kept = [],
+    tab,
+  }: {
+    builds?: boolean
+    /** What the KQM tab is to keep to, of whose build: it looks for the rest itself */
+    kept?: readonly AskedMember[]
+    /** Where its copy opens, if not on the KQM tab */
+    tab?: 'optimize'
+  } = {}
 ): TeamLinkJson {
   return {
     format: TEAM_LINK_FORMAT,
@@ -402,7 +419,10 @@ export function teamJson(
           .join(' / ')
           .slice(0, TEAM_LINK_LIMITS.name),
         members: team.members.map((member) =>
-          linkMember(builds ? member : { ...member, build: { mains: {} } })
+          linkMember(
+            builds ? member : { ...member, build: { mains: {} } },
+            kept.find((m) => m.characterKey === member.characterKey)?.build
+          )
         ),
         ...(team.rotation && {
           rotation: {
@@ -415,6 +435,7 @@ export function teamJson(
         ...(team.enemy && { enemy: team.enemy }),
         ...(team.fight && { fight: team.fight }),
         ...(team.buffs && { buffs: team.buffs }),
+        ...(tab && { tab }),
       },
     ],
   }

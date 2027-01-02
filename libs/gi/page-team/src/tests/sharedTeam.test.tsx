@@ -81,8 +81,9 @@ const nobodys = () => new ArtCharDatabase(1, new SandboxStorage({}))
 const MEMBERS: CharacterKey[] = ['Bennett', 'Sucrose']
 /** The same team in a guide: its link is in what its page says */
 const GUIDE = 'bennett-sucrose'
-const guideData = () => {
+const guideData = (tab?: 'optimize') => {
   const team = {
+    tab,
     name: 'Two of a guide',
     members: MEMBERS.map((character) => ({ character })),
     // (how often her Burst comes is worked out once the team is open: the rotation is played again)
@@ -94,8 +95,8 @@ const guideData = () => {
     teams: [team],
   } as never)
 }
-const keepGuide = () => {
-  const link = `https://guides.test/#/teams/import?data=${guideData()}`
+const keepGuide = (tab?: 'optimize') => {
+  const link = `https://guides.test/#/t/${guideData(tab)}`
   kept.set(`${GUIDE}.json`, JSON.stringify({ link }))
 }
 /** A team with a rotation, played */
@@ -413,6 +414,15 @@ describe('a link opened', () => {
     })
     // (in another browser its address alone has nothing)
     expect((await open(own, '0abc')).result.current.state.status).toBe('gone')
+  })
+
+  it('opens on Team optimize where the team in it says so, but a guide’s does not', async () => {
+    keepGuide('optimize')
+    const own = nobodys()
+    const given = await open(own, shareIdIn(guideData('optimize')))
+    expect(guestOf(given.result.current.state).tab).toBe('optimize')
+    const guide = await open(own, GUIDE)
+    expect(guestOf(guide.result.current.state).tab).toBe('kqm')
   })
 
   it('says when there is none, and tries again after a failure', async () => {

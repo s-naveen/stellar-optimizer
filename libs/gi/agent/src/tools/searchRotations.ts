@@ -278,11 +278,10 @@ export async function searchRotations(
         : `Nothing was found in ${seconds} s: this computer needs longer. Try "seconds": ${longer(seconds)}.`
     )
   report({ progress: 0.95, message: 'Playing the best one' })
-  const shown = await playedAnswer(
-    teamOf(top, team),
-    call,
-    buildsNote(input, asked)
-  )
+  const shown = await playedAnswer(teamOf(top, team), call, {
+    asked,
+    builds: buildsNote(input, asked),
+  })
   const { dps } = shown.outcome
   const others = isBetter ? listed.slice(1).map(rotationOf) : []
   const start = yours && rotationOf(yours)

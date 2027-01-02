@@ -13,6 +13,8 @@ export const TEAM_LINK_VERSION = 1
 /** The import page's route, and the link's query parameter */
 export const TEAM_LINK_PATH = '/teams/import'
 export const TEAM_LINK_PARAM = 'data'
+/** The route that opens a copy of the team, on the KQM tab, with nothing to import: `/t/<data>` */
+const TEAM_COPY_PATH = '/t'
 export const TEAM_LINK_LIMITS = {
   /** Characters of the encoded data in a link */
   payload: 60_000,
@@ -25,6 +27,10 @@ export const TEAM_LINK_LIMITS = {
   rotation: 5_000,
   url: 500,
 } as const
+
+/** What of a build's artifacts KQM Theorycrafting can keep to */
+export const TEAM_LINK_LOCKS = ['sets', 'sands', 'goblet', 'circlet'] as const
+export type TeamLinkLock = (typeof TEAM_LINK_LOCKS)[number]
 
 export interface TeamLinkMemberJson {
   character: string
@@ -47,6 +53,8 @@ export interface TeamLinkMemberJson {
     pieces?: Partial<
       Record<ArtifactSlotKey, { rarity?: number; level?: number }>
     >
+    /** KQM Theorycrafting keeps to these (default: looks for the best ones) */
+    locked?: TeamLinkLock[]
   }
   /**
    * Totals as the game's character screen shows them, instead of what `artifacts` gives (its sets
@@ -122,6 +130,11 @@ export interface TeamLinkTeamJson {
     rotationSeconds?: number
     note?: string
   }
+  /**
+   * Where a copy of it opens (`teamCopyUrl`): on KQM Theorycrafting, which finds builds for it
+   * ('kqm', default), or on Team optimize, with the builds given here ('optimize')
+   */
+  tab?: 'kqm' | 'optimize'
   extensions?: Record<string, unknown>
 }
 export interface TeamLinkJson {
@@ -199,15 +212,25 @@ function inflated(bytes: Uint8Array, limit: number): Uint8Array | undefined {
   return out
 }
 
+const pageOf = (site: string, route: string) =>
+  `${site.replace(/\/+$/, '')}/#${route}`
+
 /** A link to `site`'s import page with this data */
 export const teamLinkUrl = (site: string, payload: string) =>
-  `${site.replace(/\/+$/, '')}/#${TEAM_LINK_PATH}?${TEAM_LINK_PARAM}=${payload}`
+  pageOf(site, `${TEAM_LINK_PATH}?${TEAM_LINK_PARAM}=${payload}`)
+
+/** A link that opens a copy of the team on `site`'s KQM tab, which finds its builds itself */
+export const teamCopyUrl = (site: string, payload: string) =>
+  pageOf(site, `${TEAM_COPY_PATH}/${payload}`)
 
 /** The data of a team link pasted whole (its URL), or of the JSON itself; undefined if neither */
 export function teamLinkFromText(text: string): unknown {
   const trimmed = text.trim()
-  const match = trimmed.match(/[?&]data=([A-Za-z0-9_.-]+)/)
-  if (match && trimmed.includes(TEAM_LINK_PATH)) return decodeTeamLink(match[1])
+  const [, payload] =
+    trimmed.match(
+      /#\/(?:teams\/import\?(?:.*&)?data=|t\/(?=[jz]\.))([\w.-]+)/
+    ) ?? []
+  if (payload) return decodeTeamLink(payload)
   if (!trimmed.startsWith('{')) return undefined
   try {
     const data = JSON.parse(trimmed)

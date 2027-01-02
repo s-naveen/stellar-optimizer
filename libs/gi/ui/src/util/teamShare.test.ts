@@ -54,6 +54,8 @@ describe('a guide’s team', () => {
     )
     expect(await sharedTeamData(id)).toBe('z.abc')
     expect(asked.mock.calls[0][0]).toBe(`data/teams/${id}.json`)
+    answering(() => Response.json({ link: 'https://x/#/t/z.a-b_c' }))
+    expect(await sharedTeamData(id)).toBe('z.a-b_c')
     answering(() => new Response('', { status: 404 }))
     await expect(sharedTeamData(id)).rejects.toMatchObject({ why: 'gone' })
   })

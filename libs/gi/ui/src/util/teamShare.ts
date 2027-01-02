@@ -63,7 +63,7 @@ export async function sharedTeamData(id: string): Promise<string> {
   const answer = await ask(`data/teams/${team}.json`)
   const facts = (await answer.json()) as GuideFacts
   const { link } = facts.fights?.[fight] ?? facts
-  return link.split('data=')[1]!
+  return /[jz]\.[\w-]+$/.exec(link)![0]
 }
 
 /** What a pasted link to a shared team has after `/t/`: an id, or the team itself. Undefined when it is none */

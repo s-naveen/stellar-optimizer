@@ -82,11 +82,11 @@ export async function simulateTeam(
   )
   const done = await completeTeam(asked, call)
   report({ progress: 0.97, message: 'Playing the rotation' })
-  const { data, text, link, picture } = await playedAnswer(
-    done.team,
-    call,
-    buildsNote(input, asked)
-  )
+  const { data, text, link, picture } = await playedAnswer(done.team, call, {
+    asked,
+    run: done.run,
+    builds: buildsNote(input, asked),
+  })
   const assumptions = assumptionsOf(input, asked, done, names, host)
   const { rotationSource, run } = done
   const isAllFound = asked.members.every(

@@ -1,6 +1,10 @@
 import { syncEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import { calibrateDirectStats } from '@genshin-optimizer/engine/team'
-import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  ArtifactSlotKey,
+  MainStatKey,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   BuildTc,
@@ -54,11 +58,22 @@ export function teamLinkBuildTc(
 }
 
 const ER_FILTER = JSON.stringify(['basic', 'enerRech_'])
+const MAIN_SLOTS = ['sands', 'goblet', 'circlet'] as const
+
+/** What the KQM tab can keep to: four pieces of a set, or two each of two sets */
+function lockableSets(sets: TeamLinkBuild['sets']) {
+  const worn = Object.entries(sets) as [ArtifactSetKey, number][]
+  const isWhole =
+    worn.length === 1
+      ? worn[0]![1] === 4
+      : worn.length === 2 && worn.every(([, count]) => count === 2)
+  return isWhole ? worn.map(([key]) => key) : undefined
+}
 
 /**
  * A new team from a link's team: each member a loadout of its own, on the link's build as a
  * theorycraft build (else the player's own gear), its Energy Recharge requirement, the enemy and
- * extra buffs; KQM's settings take the constellations, locked weapons, talents, ER, enemy and buffs
+ * extra buffs; KQM's settings take the constellations, what is locked, talents, ER, enemy and buffs
  * too. The rotation is not played here (the page does it): `rotation` stays for it. Returns the
  * team's id.
  */
@@ -136,6 +151,21 @@ export function createTeamFromLink(
       return [[characterKey, [{ key, refinement }]]]
     })
   )
+  const lockedSets = Object.fromEntries(
+    team.members.flatMap(({ characterKey, build, lockedArtifacts }) => {
+      const sets =
+        lockedArtifacts?.includes('sets') && build && lockableSets(build.sets)
+      return sets ? [[characterKey, sets]] : []
+    })
+  )
+  const lockedMains = Object.fromEntries(
+    team.members.flatMap(({ characterKey, build, lockedArtifacts }) => {
+      const slots = MAIN_SLOTS.filter((slot) => lockedArtifacts?.includes(slot))
+      if (!build || !slots.length) return []
+      const mains = slots.map((slot) => [slot, build.mainStats[slot]])
+      return [[characterKey, Object.fromEntries(mains)]]
+    })
+  )
   const energyCalculator = team.energy && {
     energyCalculator: {
       ...syncEnergyCalculator(keys, undefined),
@@ -156,6 +186,8 @@ export function createTeamFromLink(
         team.members.map((m) => [m.characterKey, m.constellation])
       ),
       ...(Object.keys(lockedWeapons).length ? { lockedWeapons } : {}),
+      ...(Object.keys(lockedSets).length ? { lockedSets } : {}),
+      ...(Object.keys(lockedMains).length ? { lockedMains } : {}),
       ...(talents.size === 1 && (talent === 9 || talent === 10)
         ? { talents: talent }
         : {}),
