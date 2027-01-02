@@ -176,7 +176,7 @@
     "Yelan-Escoffier-Furina-Xingqiu": {"kind":"freeze","members":["Yelan","Escoffier","Furina","Xingqiu"],"text":"Furina E D N1 -> Yelan N2 CA 2[N4 D] N2 CA N2 E N1 CA N4 -> Furina N1 Q -> Escoffier E Q -> Xingqiu Q N1 -> Yelan Q N1 E -> Xingqiu N1 E D N1 -> Furina","seconds":22.8}
   },
   "TravelerGeo": {
-    "TravelerGeo-Xilonen-Xingqiu-Yelan": {"kind":"crystallize","members":["TravelerGeo","Xilonen","Xingqiu","Yelan"],"text":"Xingqiu E D N2 -> Yelan Q -> Xingqiu N1 Q N1 -> Traveler hE? N1 J 3[N1 hE?] -> Yelan N1 E N2 -> Xilonen E N2 -> Traveler N1 E D N1 CA D N4 Q 3[hE? N1] -> Xilonen E N2 -> Traveler hE? D N1 -> Xingqiu","seconds":21.2}
+    "TravelerGeo-Xilonen-Xingqiu-Yelan": {"kind":"crystallize","members":["TravelerGeo","Xilonen","Xingqiu","Yelan"],"text":"Xingqiu E D N2 -> Yelan N1 Q -> Xingqiu N1 Q N1 -> Traveler E D N1 J 3[N1 hE?] -> Xilonen E N2 -> Yelan N2 E N2 -> Traveler N2 E D N1 CA D N3 Q D 3[hE? N1] -> Xilonen E N2 -> Traveler N1 E D N1 -> Xingqiu","opener":"Xingqiu E D N2 -> Yelan N1 -> Xingqiu N1 N1 -> Traveler E D N1 J 3[N1 hE?] -> Xilonen E N2 -> Yelan N2 E N2 -> Traveler N2 E D N1 CA D N3 Q D 3[hE? N1] -> Xilonen E N2 -> Traveler N1 E D N1","seconds":21.4}
   },
   "Lyney": {
     "Lyney-Bennett-Xiangling-Zhongli": {"kind":"monoPyro","members":["Lyney","Bennett","Xiangling","Zhongli"],"text":"Zhongli hE D N1 -> Bennett E D Q -> Xiangling N1 Q? E -> Lyney 2[CA[weakspot]] Q W11f E E N1 2[CA[weakspot]] -> Zhongli","seconds":16.3},

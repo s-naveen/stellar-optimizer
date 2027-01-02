@@ -762,7 +762,7 @@
     "Thoma-Nahida-Charlotte-Xingqiu": {"kind":"burgeon","members":["Thoma","Nahida","Charlotte","Xingqiu"],"around":["Nahida"],"text":"Charlotte N1 hE -> Thoma E Q -> Xingqiu E D Q N1 -> Nahida 5[N4] N3 E -> Charlotte","opener":"Nahida E","seconds":21.9}
   },
   "TravelerGeo": {
-    "TravelerGeo-Xilonen-Xingqiu-Yelan": {"kind":"crystallize","members":["TravelerGeo","Xilonen","Xingqiu","Yelan"],"text":"Xingqiu E D N2 -> Yelan Q -> Xingqiu N1 Q N1 -> Traveler hE? N1 J 3[N1 hE?] -> Yelan N1 E N2 -> Xilonen E N2 -> Traveler N1 E D N1 CA D N4 Q 3[hE? N1] -> Xilonen E N2 -> Traveler hE? D N1 -> Xingqiu","seconds":21.1}
+    "TravelerGeo-Xilonen-Xingqiu-Yelan": {"kind":"crystallize","members":["TravelerGeo","Xilonen","Xingqiu","Yelan"],"text":"Xingqiu E D N2 -> Yelan N1 Q -> Xingqiu N1 Q N1 -> Traveler E D N1 J 3[N1 hE?] -> Xilonen E N2 -> Yelan N2 E N2 -> Traveler N2 E D N1 CA D N3 Q D 3[hE? N1] -> Xilonen E N2 -> Traveler N1 E D N1 -> Xingqiu","opener":"Xingqiu E D N2 -> Yelan N1 -> Xingqiu N1 N1 -> Traveler E D N1 J 3[N1 hE?] -> Xilonen E N2 -> Yelan N2 E N2 -> Traveler N2 E D N1 CA D N3 Q D 3[hE? N1] -> Xilonen E N2 -> Traveler N1 E D N1","seconds":21.4}
   },
   "Rosaria": {
     "Rosaria-Bennett-Escoffier-Xiangling": {"kind":"melt","members":["Rosaria","Bennett","Escoffier","Xiangling"],"text":"Escoffier Q N1 E N1 -> Rosaria N1 E -> Bennett E W0.7 -> Xiangling N1 D N2 Q E -> Rosaria E Q N5 E D N2 -> Bennett Q E -> Escoffier","opener":"Bennett Q E","seconds":20.3},
