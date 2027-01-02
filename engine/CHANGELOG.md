@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2027-01-02 20:50 +05:30 · pending · optimizers/team, team: `statGains` reads final stats, so what a teammate’s conversion adds (Sucrose’s A4 into total EM) counts, and a flat ATK, HP or DEF gain no longer holds its percentage’s share too. `attackHitData` also gives every member’s data during the hit (`team`).
+- 2027-01-02 20:50 +05:30 · e85b4cb9 · optimizers/team, team: `statGains` reads final stats, so what a teammate’s conversion adds (Sucrose’s A4 into total EM) counts, and a flat ATK, HP or DEF gain no longer holds its percentage’s share too. `attackHitData` also gives every member’s data during the hit (`team`).
 - 2027-01-02 14:47 +05:30 · 6ae53150 · optimizers/kqm: Exaiphanes Blade counts at R5 unless set otherwise (`KQM_REFINED_FREE`): the game refines it for free, and at Lv. 90 it is R3 at least. Only the Traveler's damage changes by it.
 - 2027-01-02 14:00 +05:30 · d177c7db · optimizers/rotation: a search over changes of a written rotation begins each where that does (`beginsLike`): supports that play before the main DPS aren’t put after it. That was the same loop with a worse first round, listed as better where its DPS came out higher by chance.
 - 2027-01-02 13:46 +05:30 · f013fb2a · formulas: Goldbound Pact adds its Max HP (16% to 32%). It was only in the weapon’s data, so nobody had it; a test now checks the fixed stat of every weapon.
