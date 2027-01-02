@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.23.1",
+    "date": "2027-01-02",
+    "improved": [
+      "**Guides.** Better rotations for more than 280 teams, most of them for Normal and Casual players and in Stygian Onslaught. Their DPS, builds and Energy Recharge are updated too."
+    ]
+  },
+  {
     "version": "2.23.0",
     "date": "2027-01-02",
     "improved": [

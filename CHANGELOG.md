@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.23.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.23.1) (2027-01-02)
+
+### Improved
+
+- **Guides.** Better rotations for more than 280 teams, most of them for Normal and Casual players and in Stygian Onslaught. Their DPS, builds and Energy Recharge are updated too.
+
 ## [v2.23.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.23.0) (2027-01-02)
 
 ### Improved
