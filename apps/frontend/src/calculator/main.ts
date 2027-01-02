@@ -12,6 +12,7 @@ import { byId, el } from './dom'
 import { createEngine, NotLoaded } from './engine'
 import { createPicker } from './picker'
 import { progressView } from './progress'
+import { usualRefinement } from './refinement'
 import type { ShownTeam, TeamAnswer } from './result'
 import { createViews, teamAnswerOf } from './result'
 import { wordsOf } from './words'
@@ -73,7 +74,6 @@ const shown = new Map<string, AgentAnswer>()
 
 const nameOf = ({ character, asked = '' }: Slot) =>
   character?.own ?? character?.name ?? asked
-const usualRefinement = (rarity: number) => (rarity === 5 ? 1 : 5)
 const weaponsOf = ({ character }: Slot) =>
   (character && weapons[character.weapon]) ?? []
 const weaponOf = (slot: Slot) =>
@@ -101,8 +101,7 @@ function slotAsked({
     ...(!character && { asked: name }),
     constellation: constellation ?? character?.constellation,
     weapon: known?.name ?? weapon,
-    refinement:
-      refinement ?? (known ? usualRefinement(known.rarity) : undefined),
+    refinement: refinement ?? (known ? usualRefinement(known) : undefined),
   }
 }
 
@@ -217,7 +216,7 @@ function weaponSelect(slot: Slot) {
     (name) => {
       slot.weapon = name
       const weapon = weaponOf(slot)
-      slot.refinement = weapon && usualRefinement(weapon.rarity)
+      slot.refinement = weapon && usualRefinement(weapon)
       drawSlots()
     }
   )

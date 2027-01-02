@@ -70,7 +70,7 @@ export function buildIn(teams: readonly OwnTeam[]) {
 }
 
 /**
- * " with Exaiphanes Blade R1": what the team's DPS is with, where the best build is another one. No
+ * " with Exaiphanes Blade R5": what the team's DPS is with, where the best build is another one. No
  * team has weapons from limited banners, so most do more with the best weapon than their DPS says
  */
 export function dpsWith(
