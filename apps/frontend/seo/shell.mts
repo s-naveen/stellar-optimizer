@@ -206,6 +206,12 @@ export function page({
   const { lang, folder, texts, guides, html } = language
   const { shell } = texts
   const path = folder + name
+  const all = `${title} ${fullDescription} ${drawn}`
+  const wrong = all.search(/\b(undefined|NaN)\b/)
+  if (wrong >= 0)
+    throw new Error(
+      `[seo-pages] ${path} says "${all.slice(Math.max(0, wrong - 80), wrong + 20)}"`
+    )
   const url = opts.siteUrl + path
   if (!isPublic(opts)) index = false
   const description = fitDescription(fullDescription, path)
