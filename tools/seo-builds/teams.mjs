@@ -82,6 +82,14 @@ const teamsBefore = by(
 )
 const { call, close, version } = await startAgent(isBeta)
 
+/** In a beta too each team stands as in the released game: in another order it would be a second one */
+const releasedOrder = new Map(
+  (readNumbers(USUAL, { beta: false })?.teams ?? []).map((team) => [
+    idOf(team),
+    membersOf(team),
+  ])
+)
+
 /** The known teams, each once, with its known rotations: a guide's first */
 async function knownTeams() {
   const teams = new Map()
@@ -92,7 +100,8 @@ async function knownTeams() {
     for (const team of list) {
       const id = teamId(team.members)
       const { rotations = [] } = teams.get(id) ?? {}
-      teams.set(id, { ...team, rotations: [...rotations, team] })
+      const members = releasedOrder.get(id) ?? team.members
+      teams.set(id, { ...team, members, rotations: [...rotations, team] })
     }
   return [...teams.values()]
 }
