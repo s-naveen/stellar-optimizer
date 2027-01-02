@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.23.3",
+    "date": "2027-01-02",
+    "improved": [
+      "**Attack details.** When a buff makes another buff stronger, its row now says which one it raises and by how much, instead of listing that part as a bonus of its own."
+    ],
+    "fixed": [
+      "**Attack details.** A buff shared by the whole team no longer shows “0 hits” while it is up, and Elemental Mastery a teammate passes on counts in the row of the buff it comes from."
+    ]
+  },
+  {
     "version": "2.23.2",
     "date": "2027-01-02"
   },

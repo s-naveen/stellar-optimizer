@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.23.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.23.3) (2027-01-02)
+
+### Improved
+
+- **Attack details.** When a buff makes another buff stronger, its row now says which one it raises and by how much, instead of listing that part as a bonus of its own.
+
+### Fixed
+
+- **Attack details.** A buff shared by the whole team no longer shows “0 hits” while it is up, and Elemental Mastery a teammate passes on counts in the row of the buff it comes from.
+
 ## [v2.23.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.23.1) (2027-01-02)
 
 ### Improved
