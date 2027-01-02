@@ -48,7 +48,8 @@ const press = (name: string) =>
     .click()
 const told = vi.fn()
 
-beforeAll(async () => {
+/** The page opened at an address, as the browser says it was */
+async function open(address: string, type = 'navigate') {
   const group = (of: string, names: string[]) =>
     names
       .map(
@@ -66,9 +67,17 @@ beforeAll(async () => {
 ${first}
 <p>Calculated hit by hit.</p>
 ${second}</main>`
-  // (jsdom has not got it)
+  // (jsdom has neither)
   for (const button of document.querySelectorAll<HTMLButtonElement>('button'))
     button.ariaPressed = button.getAttribute('aria-pressed')
+  performance.getEntriesByType = () => [{ type } as never]
+  history.replaceState(null, '', address)
+  vi.resetModules()
+  // @ts-expect-error a script of the pages, without types
+  await import('./fight.js')
+}
+
+beforeAll(async () => {
   const file = new TextEncoder().encode(JSON.stringify(packed))
   vi.stubGlobal('fetch', async () => ({
     ok: true,
@@ -85,9 +94,7 @@ ${second}</main>`
   document.addEventListener('stellar-fight', (event) =>
     told((event as CustomEvent).detail)
   )
-  history.replaceState(null, '', '/hu-tao/?team=hu-tao')
-  // @ts-expect-error a script of the pages, without types
-  await import('./fight.js')
+  await open('/hu-tao/?team=hu-tao')
 })
 
 describe('the buttons over the numbers', () => {
@@ -115,21 +122,34 @@ describe('the buttons over the numbers', () => {
     expect(localStorage.getItem('stellar-fight')).toBe('stygian-casual')
   })
 
-  it('go back with the address', async () => {
-    history.replaceState(null, '', '/hu-tao/?fight=abyss-normal')
-    dispatchEvent(new PopStateEvent('popstate'))
+  it('follow what was chosen on another page, once it is gone back to', async () => {
+    localStorage.setItem('stellar-fight', 'abyss-normal')
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
     await vi.waitFor(() => expect(shown()).toBe('69500'))
-    history.replaceState(null, '', '/hu-tao/')
-    dispatchEvent(new PopStateEvent('popstate'))
-    await vi.waitFor(() => expect(shown()).toBe('72018'))
-    expect(pressed()).toEqual(['abyss', 'pro'])
+    expect(location.search).toBe('?team=hu-tao&fight=abyss-normal')
+    expect(told).toHaveBeenLastCalledWith('abyss-normal')
   })
 
-  it('leave nothing behind for the usual fight', async () => {
-    press('stygian')
-    press('abyss')
+  it('stay as they are where the address is an older one', () => {
+    history.replaceState(null, '', '/hu-tao/?fight=stygian-pro#skill')
+    dispatchEvent(new PopStateEvent('popstate'))
+    expect(pressed()).toEqual(['abyss', 'normal'])
+    expect(location.search).toBe('?fight=abyss-normal')
+  })
+
+  it('have the usual fight without a word in the address', async () => {
+    press('pro')
     await vi.waitFor(() => expect(shown()).toBe('72018'))
     expect(location.search).toBe('')
-    expect(localStorage.getItem('stellar-fight')).toBe(null)
+    expect(localStorage.getItem('stellar-fight')).toBe('abyss-pro')
+  })
+
+  it('show what a link says, and the last one used on a page gone back to', async () => {
+    await open('/hu-tao/?fight=stygian-casual')
+    await vi.waitFor(() => expect(shown()).toBe('48059'))
+    localStorage.setItem('stellar-fight', 'abyss-pro')
+    await open('/hu-tao/?fight=stygian-casual', 'back_forward')
+    expect([shown(), pressed()]).toEqual(['72018', ['abyss', 'pro']])
+    expect(location.search).toBe('')
   })
 })

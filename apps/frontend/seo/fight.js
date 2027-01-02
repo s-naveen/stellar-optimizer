@@ -1,7 +1,7 @@
 /**
  * Runs in the pages with numbers: the buttons over them (fights.mts) show those of another fight,
  * from the file beside the page (switched.mts). The one chosen is in the address, for whoever gets
- * it, and stays for the other pages.
+ * it, and stays for the other pages, those gone back to as well.
  */
 const KEPT = 'stellar-fight'
 const PARAM = 'fight'
@@ -100,9 +100,13 @@ function keep(fight) {
   else url.searchParams.set(PARAM, fight)
   history.replaceState(history.state, '', url)
   try {
-    if (fight === usual) localStorage.removeItem(KEPT)
-    else localStorage.setItem(KEPT, fight)
+    localStorage.setItem(KEPT, fight)
   } catch {}
+}
+function choose(fight) {
+  keep(fight)
+  show(fight)
+  document.dispatchEvent(new CustomEvent('stellar-fight', { detail: fight }))
 }
 
 for (const button of buttons) {
@@ -110,10 +114,7 @@ for (const button of buttons) {
   button.onpointerenter = () => read().catch(() => {})
   button.onclick = () => {
     const [nowMode, nowSkill] = pressed().split('-')
-    const fight = `${mode ?? nowMode}-${skill ?? nowSkill}`
-    keep(fight)
-    show(fight)
-    document.dispatchEvent(new CustomEvent('stellar-fight', { detail: fight }))
+    choose(`${mode ?? nowMode}-${skill ?? nowSkill}`)
   }
 }
 
@@ -135,13 +136,18 @@ function kept() {
     return undefined
   }
 }
-addEventListener('popstate', () => {
-  const fight = inAddress() ?? usual
-  if (fight !== pressed()) show(fight)
-})
-const first = inAddress() ?? kept() ?? usual
-bar.dataset.fight = first
-if (first !== usual) {
-  keep(first)
-  show(first)
+/** A page gone back to has the address, or even all it showed, from before another was chosen */
+const lastUsed = () => kept() ?? inAddress() ?? usual
+function follow() {
+  const fight = lastUsed()
+  if (fight === pressed()) keep(fight)
+  else choose(fight)
 }
+addEventListener('popstate', follow)
+addEventListener('pageshow', ({ persisted }) => persisted && follow())
+const [{ type } = {}] = performance.getEntriesByType('navigation')
+const first =
+  type === 'back_forward' ? lastUsed() : (inAddress() ?? kept() ?? usual)
+bar.dataset.fight = first
+if (first !== usual || inAddress()) keep(first)
+if (first !== usual) show(first)
