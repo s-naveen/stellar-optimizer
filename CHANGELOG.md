@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.22.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.22.2) (2027-01-02)
+
+### Improved
+
+- **Guides.** A tidier header, with more room for the menu.
+
 ## [v2.22.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.22.1) (2027-01-02)
 
 ### Improved

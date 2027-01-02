@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.22.2",
+    "date": "2027-01-02",
+    "improved": [
+      "**Guides.** A tidier header, with more room for the menu."
+    ]
+  },
+  {
     "version": "2.22.1",
     "date": "2027-01-02",
     "improved": [
