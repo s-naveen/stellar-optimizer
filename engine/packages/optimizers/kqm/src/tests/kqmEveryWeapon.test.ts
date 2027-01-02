@@ -58,10 +58,10 @@ describe('kqmEveryWeapon', () => {
   it('has a free one at the refinement set for it, the others as compared', () => {
     const kqm: TeamOptKqm = {
       ...defaultTeamOptKqm,
-      refinements: { ExaiphanesBlade: 5, TheAlleyFlash: 3 },
+      refinements: { ExaiphanesBlade: 3, TheAlleyFlash: 3 },
     }
-    expect(at(swords, 'ExaiphanesBlade')).toEqual([1])
-    expect(at(kqmEveryWeapon(ayaka, kqm), 'ExaiphanesBlade')).toEqual([5])
+    expect(at(swords, 'ExaiphanesBlade')).toEqual([5])
+    expect(at(kqmEveryWeapon(ayaka, kqm), 'ExaiphanesBlade')).toEqual([3])
     expect(at(kqmEveryWeapon(ayaka, kqm), 'TheAlleyFlash')).toEqual([1, 5])
   })
 })

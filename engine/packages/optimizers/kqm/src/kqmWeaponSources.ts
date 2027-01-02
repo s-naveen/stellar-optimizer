@@ -7,7 +7,8 @@ import { STANDARD_FIVE_STAR_WEAPONS } from '@genshin-optimizer/gi/stats'
  * (fetched 2026-11-09, 143 4★; checked again 2026-11-13 with every 4★ and 5★: only Exaiphanes
  * Blade, a free 5★, was new). KQM mode's default weapons and refinements follow it: free ones
  * (forged, event, fishing) and the standard wish pool's 4★ (any banner's 4★ drops: "Wish") at
- * R5, Battle Pass ones at their setting (R1), one-copy rewards (quests, console mail) at R1; the
+ * R5, Battle Pass ones at their setting (R1), one-copy rewards (quests, console mail) at R1, but
+ * the one the game refines for free (`KQM_REFINED_FREE`) at R5; the
  * standard wish pool's 5★, event-wish-only ones (a weapon banner's rate-up: "Event Wish
  * Exclusive") and Starglitter-shop ones left out. A weapon not listed (newer than the list, or
  * any other 5★) counts as an event-wish weapon.
@@ -176,6 +177,12 @@ export const KQM_ONE_COPY: readonly WeaponKey[] = [
   ...sources.quest,
   ...sources.console,
 ].filter((key) => key !== 'MoonweaversDawn')
+
+/**
+ * One-copy rewards with every refinement free: each Statue of The Seven in Snezhnaya enhances
+ * Exaiphanes Blade once, the fifth to Lv. 90 at R3 already, the seventh to R5
+ */
+export const KQM_REFINED_FREE: readonly WeaponKey[] = ['ExaiphanesBlade']
 
 /** The 3★ weapons KQM mode offers besides every 4★ and 5★ (standard wish pool, at R5) */
 export const KQM_THREE_STARS: readonly WeaponKey[] = [

@@ -1,6 +1,7 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   KQM_LEVEL,
+  KQM_REFINED_FREE,
   kqmBuildTc,
   kqmConstellation,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -93,9 +94,9 @@ export interface WholeTeam extends AskedTeam {
 
 const talentDefault = 10
 
-/** A refinement nobody gave: 5 for the weapons players have many of, as KQM's */
+/** A refinement nobody gave: 5 for the weapons players have many of or refine for free, as KQM's */
 const usualRefinement = (key: WeaponKey): RefinementKey =>
-  getWeaponStat(key).rarity >= 5 ? 1 : 5
+  getWeaponStat(key).rarity >= 5 && !KQM_REFINED_FREE.includes(key) ? 1 : 5
 
 type Given<Values> = { [Key in keyof Values]: Exclude<Values[Key], undefined> }
 const given = <Values extends object>(values: Values): Given<Values> => {

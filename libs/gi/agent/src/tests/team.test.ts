@@ -131,6 +131,18 @@ describe('a team as an agent writes it', () => {
     expect(members[2]!.build.weapon).toMatchObject({ refinement: 1 })
   })
 
+  it('is R5 for the 5★ that the game refines for free', () => {
+    const members = [
+      { character: 'Traveler (Cryo)', weapon: { name: 'Exaiphanes Blade' } },
+      { character: 'Keqing', weapon: { name: 'Skyward Blade' } },
+    ]
+    expect(
+      askedTeam({ members }, names).members.map(
+        ({ build }) => build.weapon?.refinement
+      )
+    ).toEqual([5, 1])
+  })
+
   it('is read whole by the site', () => {
     const { teams, problems } = readTeamLink(
       decodeTeamLink(encodeTeamLink(teamJson(asked(team), names)))

@@ -4,7 +4,11 @@ import type { ICachedWeapon, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { KqmWeapon } from './kqmTypes'
-import { KQM_THREE_STARS, kqmWeaponSource } from './kqmWeaponSources'
+import {
+  KQM_REFINED_FREE,
+  KQM_THREE_STARS,
+  kqmWeaponSource,
+} from './kqmWeaponSources'
 
 export function kqmWeaponData(
   weapon: KqmWeapon,
@@ -201,7 +205,7 @@ export function kqmCompareRefinements(
 
 /**
  * The refinement a weapon is counted at: as set for it, else by where it comes from (forged,
- * event and fishing weapons R5; one-copy rewards R1), else its group's (Battle Pass, 4★ and 5★
+ * event and fishing weapons R5; one-copy rewards R1, or R5 where that is free), else its group's (Battle Pass, 4★ and 5★
  * standard-wish ones by default R1, R5, R1; event-wish ones the settings' 5★ / 4★ refinement)
  */
 export function kqmRefinement(
@@ -217,7 +221,7 @@ export function kqmRefinement(
       return 5
     case 'quest':
     case 'console':
-      return 1
+      return KQM_REFINED_FREE.includes(key) ? 5 : 1
   }
   const group = kqmWeaponGroup(key)
   if (group) return kqmGroupRefinement(group, kqm)

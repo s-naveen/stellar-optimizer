@@ -100,7 +100,10 @@ describe('KQM Standards builds (slow)', () => {
         const source = kqmWeaponSource(w.key)
         expect(['gacha', 'starglitter']).not.toContain(source)
         expect(w.refinement).toBe(
-          source === 'bp' || source === 'quest' || source === 'console' ? 1 : 5
+          w.key !== 'ExaiphanesBlade' &&
+            (source === 'bp' || source === 'quest' || source === 'console')
+            ? 1
+            : 5
         )
       }
     // the table: some known weapons
@@ -157,9 +160,10 @@ describe('KQM Standards builds (slow)', () => {
           .map((w) => w.key)
       ).toEqual([weapon])
     }
-    // the free 5★: in by default (a sword user gets it), at R1
+    // the free 5★: in by default (a sword user gets it), at R5, free as well
     expect(kqmWeaponSource('ExaiphanesBlade')).toBe('quest')
-    expect(kqmRefinement('ExaiphanesBlade')).toBe(1)
+    expect(kqmRefinement('ExaiphanesBlade')).toBe(5)
+    expect(kqmRefinement('SwordOfNarzissenkreuz')).toBe(1)
     expect(kqmDefaultExcludedWeapons()).not.toContain('ExaiphanesBlade')
     expect(kqmWeapons(ayaka).map((w) => w.key)).toContain('ExaiphanesBlade')
     expect(kqmDefaultExcludedWeapons()).toContain('MistsplitterReforged')

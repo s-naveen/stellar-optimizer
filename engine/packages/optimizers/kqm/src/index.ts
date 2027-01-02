@@ -110,7 +110,11 @@ export type {
   KqmWeapon,
 } from './kqmTypes'
 export type { KqmWeaponSource } from './kqmWeaponSources'
-export { KQM_ONE_COPY, kqmWeaponSource } from './kqmWeaponSources'
+export {
+  KQM_ONE_COPY,
+  KQM_REFINED_FREE,
+  kqmWeaponSource,
+} from './kqmWeaponSources'
 export type { KqmWeaponGroup } from './kqmWeapons'
 export {
   KQM_NOT_IN_GAME,
