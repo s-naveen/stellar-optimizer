@@ -147,12 +147,12 @@ export function fitDescription(text: string, path: string) {
 }
 
 /** From how many pixels on the header is one row, as measured: Cyrillic letters are wider, Chinese ones twice as wide */
-function oneRowFrom(texts: readonly string[], hasBeta: boolean) {
+function oneRowFrom(texts: readonly string[]) {
   const letters = texts.join('')
   const count = (script: RegExp) => letters.match(script)?.length ?? 0
   const width =
     letters.length + 0.2 * count(/[\u0400-\u04ff]/g) + count(/[\u1100-\uffdc]/g)
-  return 10 * Math.ceil((505 + 7.55 * width + (hasBeta ? 80 : 0)) / 10)
+  return 10 * Math.ceil((455 + 7.55 * width) / 10)
 }
 
 /** What a link to a page is shown with */
@@ -228,10 +228,7 @@ export function page({
   ]
   const open = html(shell.open, { site: opts.siteName })
   const beta = opts.exclude ? undefined : opts.beta?.label
-  const oneRow = oneRowFrom(
-    [...nav.map(([, words]) => words), guides, open],
-    !!beta
-  )
+  const oneRow = oneRowFrom([...nav.map(([, words]) => words), open])
   const preview = opts.siteUrl + (picture?.file ?? SITE_PICTURE)
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -310,7 +307,7 @@ ${drawingsFor(drawn)}<header class="top">
 <nav>${nav.map(([to, words]) => link(to, words, to === section?.path ? ` aria-current="${to === name ? 'page' : 'true'}"` : '')).join('')}</nav>
 </header>${HEADER}
 <main>
-${nav.some(([to]) => to === section?.path) ? `${generatedNote(language)}\n` : ''}${
+${nav.some(([to]) => to === section?.path) ? `${generatedNote(language, opts.siteName)}\n` : ''}${
   breadcrumb.length > 2
     ? `<nav class="crumbs">${breadcrumb
         .slice(0, -1)

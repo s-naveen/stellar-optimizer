@@ -9,8 +9,9 @@ const SITE = 'Our Site'
 it.each(
   [ENGLISH, ...otherLanguages([])].map((language) => [language.code, language])
 )('has the feedback form in the words of the app: %s', (_, language) => {
-  const html = generatedNote(language) + feedbackForm(language)
+  const html = generatedNote(language, SITE) + feedbackForm(language)
   expect(html).toContain('<a href="#feedback">')
+  expect(html).toContain(SITE)
   expect(html.includes('Send feedback')).toBe(language === ENGLISH)
   expect(html).not.toContain('undefined')
 })

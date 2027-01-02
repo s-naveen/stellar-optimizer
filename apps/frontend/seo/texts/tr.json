@@ -11,7 +11,7 @@
     "privacy": "Gizlilik",
     "terms": "Koşullar",
     "open": "{{site}} uygulamasını aç",
-    "generated": "Bu sayfalar otomatik olarak oluşturulur. Gözüne takılan bir şey olursa veya daha iyi bir rotasyon biliyorsan <0>bize yaz</0>.",
+    "generated": "Bu sayfalar {{site}} motoruyla oluşturulur. Gözüne takılan bir şey olursa veya daha iyi bir rotasyon biliyorsan <0>bize yaz</0>.",
     "skillLevels": "{{pro}} her kareyi tam zamanında oynar. {{normal}} ve {{casual}} birkaç kare ekler, zamanlama zorlaştıkça daha fazla.",
     "notAffiliated": "{{site}}, HoYoverse ile bağlantılı değildir ve onun tarafından desteklenmez. Genshin Impact ve karakterleri, sahiplerinin ticari markalarıdır."
   },

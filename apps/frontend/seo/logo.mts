@@ -26,4 +26,4 @@ export const logo = (
   guides: string,
   beta?: string
 ) =>
-  `<a class="brand" href="${home}"><img src="${up}${file}" alt="${esc(name)}" width="188" height="22" /></a><a class="guides" href="${home}${GUIDES_PATH}">${BOOK}${esc(guides)}</a>${beta ? `<span class="beta">${esc(beta)}</span>` : ''}`
+  `<div class="brand"><a href="${home}"><img src="${up}${file}" alt="${esc(name)}" width="188" height="22" /></a><a class="guides" href="${home}${GUIDES_PATH}">${BOOK}${esc(guides)}</a>${beta ? `<span class="beta">${esc(beta)}</span>` : ''}</div>`

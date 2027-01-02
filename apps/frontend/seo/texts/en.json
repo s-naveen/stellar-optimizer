@@ -11,7 +11,7 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "open": "Open {{site}}",
-    "generated": "These pages are generated automatically. If something looks off or you know a better rotation, <0>let us know</0>.",
+    "generated": "These pages are generated using the {{site}} engine. If something looks off or you know a better rotation, <0>let us know</0>.",
     "skillLevels": "{{pro}} is frame-perfect. {{normal}} and {{casual}} add a few frames, more where the timing is harder.",
     "notAffiliated": "{{site}} is not affiliated with or endorsed by HoYoverse. Genshin Impact and its characters are trademarks of their owners."
   },

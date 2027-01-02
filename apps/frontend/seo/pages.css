@@ -114,37 +114,48 @@ small {
 .top > div {
   display: flex;
 }
+/* (the tags stand below the letters of the name, which begin 27px into its picture) */
 .brand {
-  flex: 0 1 auto;
-  min-width: 0;
+  display: grid;
+  flex: none;
+  grid-template-columns: auto auto 1fr;
+  gap: 5px 6px;
 }
-.brand img {
-  max-width: 100%;
-  height: auto;
+.brand > :first-child {
+  display: flex;
+  grid-column: 1 / -1;
 }
 .guides {
+  position: relative;
   display: flex;
-  flex: none;
   align-items: center;
-  gap: 5px;
-  height: 26px;
-  margin-inline: 8px;
-  padding: 0 11px 0 9px;
+  gap: 4px;
+  height: 17px;
+  margin-left: 27px;
+  padding: 0 7px 0 6px;
   border-radius: 999px;
   background: var(--text);
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
 }
+[dir="rtl"] .guides {
+  margin-left: 0;
+}
+.guides::after {
+  content: "";
+  position: absolute;
+  inset: -2px -4px -6px;
+}
 .guides:hover {
   background: #fff;
 }
 .guides svg {
-  width: 15px;
-  height: 15px;
+  width: 11px;
+  height: 11px;
   fill: currentColor;
 }
 .beta {
@@ -163,6 +174,11 @@ small {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.brand .beta {
+  height: 17px;
+  padding: 0 6px;
+  font-size: 0.625rem;
 }
 .top nav {
   display: flex;
