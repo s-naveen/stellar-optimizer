@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.23.0",
+    "date": "2027-01-02",
+    "improved": [
+      "**KQM Theorycrafting.** Exaiphanes Blade counts at R5 by default, as the game refines it for free. The guides, the DPS calculator and the AI tools do the same. You can still set another refinement."
+    ]
+  },
+  {
     "version": "2.22.2",
     "date": "2027-01-02",
     "improved": [

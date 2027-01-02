@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.23.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.23.0) (2027-01-02)
+
+### Improved
+
+- **KQM Theorycrafting.** Exaiphanes Blade counts at R5 by default, as the game refines it for free. The guides, the DPS calculator and the AI tools do the same. You can still set another refinement.
+
 ## [v2.22.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.22.2) (2027-01-02)
 
 ### Improved
