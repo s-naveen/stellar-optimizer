@@ -11,7 +11,8 @@
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
     "open": "{{site}} öffnen",
-    "generated": "Alles hier wird von {{site}} automatisch erstellt und kann Fehler enthalten. Wenn du einen findest, <0>melde ihn bitte</0>.",
+    "generated": "Diese Seiten werden automatisch erstellt. Wenn dir etwas auffällt oder du eine bessere Rotation kennst, <0>sag uns Bescheid</0>.",
+    "skillLevels": "{{pro}} spielt auf den Frame genau. {{normal}} und {{casual}} rechnen ein paar Frames dazu, mehr bei schwierigem Timing.",
     "notAffiliated": "{{site}} gehört nicht zu HoYoverse und wird nicht von HoYoverse unterstützt. Genshin Impact und seine Figuren sind Marken ihrer Inhaber."
   },
   "words": {

@@ -11,7 +11,8 @@
     "privacy": "Prywatność",
     "terms": "Regulamin",
     "open": "Otwórz {{site}}",
-    "generated": "Wszystko tutaj generuje {{site}}, więc mogą się zdarzyć błędy. Jeśli znajdziesz błąd, <0>zgłoś go</0>.",
+    "generated": "Te strony powstają automatycznie. Jeśli coś wygląda dziwnie albo znasz lepszą rotację, <0>daj nam znać</0>.",
+    "skillLevels": "{{pro}}: gra co do klatki. {{normal}} i {{casual}}: kilka klatek później, tym więcej, im trudniejszy timing.",
     "notAffiliated": "{{site}} nie jest powiązany z HoYoverse ani przez nie wspierany. Genshin Impact i jego postacie są znakami towarowymi swoich właścicieli."
   },
   "words": {

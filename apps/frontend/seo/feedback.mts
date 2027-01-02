@@ -44,8 +44,8 @@ const INFO = icon(
 )
 
 /** At the top of what the site has calculated */
-export const generatedNote = ({ html, texts }: Language, site: string) =>
-  `<p class="generated">${INFO}<span>${html(texts.shell.generated, { site }, [FEEDBACK])}</span></p>`
+export const generatedNote = ({ html, texts }: Language) =>
+  `<p class="generated">${INFO}<span>${html(texts.shell.generated, {}, [FEEDBACK])}</span></p>`
 
 /** The button and what it opens, at the end of a page's <body> */
 export function feedbackForm(language: Language) {

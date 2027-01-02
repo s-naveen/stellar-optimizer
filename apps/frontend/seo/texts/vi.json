@@ -11,7 +11,8 @@
     "privacy": "Quyền riêng tư",
     "terms": "Điều khoản",
     "open": "Mở {{site}}",
-    "generated": "Mọi nội dung ở đây đều do {{site}} tạo ra nên có thể có sai sót. Nếu bạn phát hiện lỗi, vui lòng <0>báo cho chúng tôi</0>.",
+    "generated": "Các trang này được tạo tự động. Nếu thấy điều gì chưa ổn hoặc biết rotation tốt hơn, <0>hãy cho chúng tôi biết</0>.",
+    "skillLevels": "{{pro}} chuẩn từng frame. {{normal}} và {{casual}} cộng thêm vài frame, nhiều hơn ở chỗ khó căn thời điểm.",
     "notAffiliated": "{{site}} không liên kết với HoYoverse và không được HoYoverse chứng thực. Genshin Impact và các nhân vật là nhãn hiệu của chủ sở hữu tương ứng."
   },
   "words": {

@@ -7,7 +7,7 @@ const KEPT = 'stellar-fight'
 const PARAM = 'fight'
 const bar = document.querySelector('.fights')
 const main = document.querySelector('main')
-const buttons = [...bar.querySelectorAll('button')]
+const buttons = [...bar.querySelectorAll('[aria-pressed]')]
 const pressed = () =>
   buttons
     .filter((button) => button.ariaPressed === 'true')

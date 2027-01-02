@@ -88,9 +88,14 @@ export function fightButtons({ language }: View) {
       about: timing[is === 'pro' ? `${key}Tip` : `${key}How`]!,
     }
   })
+  const levels = fill(language.texts.shell.skillLevels, {
+    pro: timing['skillPro']!,
+    normal: timing['skillNormal']!,
+    casual: timing['skillCasual']!,
+  })
   return `<div class="fights">
 ${group(enemy['gameMode']!, 'mode', modes)}
-${group(timing['skill']!, 'skill', skills)}
+<div class="explained">${group(timing['skill']!, 'skill', skills)}<button type="button" class="why" aria-label="${esc(timing['skill']!)}" aria-describedby="levels">?</button><span id="levels" role="tooltip">${esc(levels)}</span></div>
 <p>${esc(fill(timing['firstN']!, { count: ROTATIONS }))} · ${MODES.map((mode, i) => `<span data-in="${mode}"${i ? ' hidden' : ''}>${esc(versions[START[mode]]!)}</span>`).join('')}</p>
 </div>`
 }

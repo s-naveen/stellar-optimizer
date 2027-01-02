@@ -59,7 +59,7 @@ beforeAll(async () => {
   document.body.innerHTML = `<main>
 <div class="fights">
 <div>${group('mode', ['abyss', 'stygian'])}</div>
-<div>${group('skill', ['pro', 'normal', 'casual'])}</div>
+<div>${group('skill', ['pro', 'normal', 'casual'])}<button class="why">?</button></div>
 <p><span data-in="abyss">Full Energy</span><span data-in="stygian" hidden>No Energy</span></p>
 </div>
 <h1>Hu Tao</h1>

@@ -310,7 +310,7 @@ ${drawingsFor(drawn)}<header class="top">
 <nav>${nav.map(([to, words]) => link(to, words, to === section?.path ? ` aria-current="${to === name ? 'page' : 'true'}"` : '')).join('')}</nav>
 </header>${HEADER}
 <main>
-${nav.some(([to]) => to === section?.path) ? `${generatedNote(language, opts.siteName)}\n` : ''}${
+${nav.some(([to]) => to === section?.path) ? `${generatedNote(language)}\n` : ''}${
   breadcrumb.length > 2
     ? `<nav class="crumbs">${breadcrumb
         .slice(0, -1)
