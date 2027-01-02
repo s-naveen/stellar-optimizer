@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.22.1",
+    "date": "2027-01-02",
+    "improved": [
+      "**Guides.** A “?” beside Pro, Normal and Casual says what they change."
+    ]
+  },
+  {
     "version": "2.22.0",
     "date": "2027-01-02",
     "new": [
