@@ -47,17 +47,23 @@ const earlier = existsSync(lists)
       .filter((f) => f.endsWith('.json'))
       .sort()
   : []
-const keptLists = keep > 1 ? earlier.slice(-(keep - 1)) : []
-const kept = new Set(
-  keptLists.flatMap((f) => JSON.parse(readFileSync(join(lists, f), 'utf8')))
-)
 const wanted = new Set(next)
 const deployed = filesOf(site)
-const stays = (f) => wanted.has(f) || (f.startsWith('assets/') && kept.has(f))
-const total = new Set([...next, ...deployed.filter(stays)]).size
+const assetsOf = (list) => JSON.parse(readFileSync(join(lists, list), 'utf8'))
+/** Which deployed files stay beside the new build with these earlier ones, and how many files that makes */
+function withBuilds(keptLists) {
+  const kept = new Set(keptLists.flatMap(assetsOf))
+  const stays = (f) => wanted.has(f) || (f.startsWith('assets/') && kept.has(f))
+  const total = new Set([...next, ...deployed.filter(stays)]).size
+  return { keptLists, stays, total }
+}
+let plan = withBuilds(keep > 1 ? earlier.slice(-(keep - 1)) : [])
+while (plan.total > MAX_FILES && plan.keptLists.length)
+  plan = withBuilds(plan.keptLists.slice(1))
+const { keptLists, stays, total } = plan
 if (total > MAX_FILES) {
   console.error(
-    `keep-builds: ${total} files, over the ${MAX_FILES} Pages takes (keep fewer builds)`
+    `keep-builds: the new build has ${total} files, over the ${MAX_FILES} Pages takes`
   )
   process.exit(1)
 }
