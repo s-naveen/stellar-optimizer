@@ -519,6 +519,8 @@
       "cancel": "Annuler",
       "actionHits": "Coups de cette action",
       "alsoNeeds": "Demande aussi",
+      "raises": "Augmente",
+      "raisesTip": "Déjà compris dans la valeur de ce buff : ne s’y ajoute pas.",
       "asPlayed": "Comme joué",
       "attackTitle": "Attaque",
       "aura": "Élément présent",

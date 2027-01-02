@@ -487,6 +487,8 @@
       "cancel": "Abbrechen",
       "actionHits": "Treffer dieser Aktion",
       "alsoNeeds": "Braucht außerdem",
+      "raises": "Erhöht",
+      "raisesTip": "Steckt schon im Wert dieses Buffs und kommt nicht obendrauf.",
       "asPlayed": "Wie gespielt",
       "attackTitle": "Angriff",
       "aura": "Aura",

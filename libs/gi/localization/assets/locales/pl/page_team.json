@@ -577,6 +577,8 @@
       "cancel": "Anuluj",
       "actionHits": "Trafienia tego działania",
       "alsoNeeds": "Wymaga też",
+      "raises": "Zwiększa:",
+      "raisesTip": "Już wliczone w wartość tego buffa, nie dodaje się osobno.",
       "asPlayed": "Jak zagrano",
       "attackTitle": "Atak",
       "aura": "Aura",

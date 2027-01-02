@@ -455,6 +455,8 @@
       "cancel": "キャンセル",
       "actionHits": "この動作のヒット",
       "alsoNeeds": "他に必要なもの",
+      "raises": "強化：",
+      "raisesTip": "そのバフの数値にすでに含まれています。上乗せではありません。",
       "asPlayed": "再生どおり",
       "attackTitle": "攻撃",
       "aura": "元素付着",

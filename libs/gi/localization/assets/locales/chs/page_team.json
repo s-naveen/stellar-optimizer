@@ -455,6 +455,8 @@
       "cancel": "取消",
       "actionHits": "此动作的命中",
       "alsoNeeds": "还需要",
+      "raises": "提升：",
+      "raisesTip": "已包含在该增益的数值中，不会再额外叠加。",
       "asPlayed": "按循环实际",
       "attackTitle": "攻击",
       "aura": "元素附着",

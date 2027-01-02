@@ -455,6 +455,8 @@
       "cancel": "Batal",
       "actionHits": "Hit dari aksi ini",
       "alsoNeeds": "Juga butuh",
+      "raises": "Meningkatkan",
+      "raisesTip": "Sudah termasuk dalam nilai buff itu, bukan tambahan lagi.",
       "asPlayed": "Seperti dimainkan",
       "attackTitle": "Serangan",
       "aura": "Aura",

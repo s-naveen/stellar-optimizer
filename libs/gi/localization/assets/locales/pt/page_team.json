@@ -519,6 +519,8 @@
       "cancel": "Cancelar",
       "actionHits": "Golpes desta ação",
       "alsoNeeds": "Também precisa de",
+      "raises": "Aumenta",
+      "raisesTip": "Já está incluído no valor desse buff; não é somado à parte.",
       "asPlayed": "Como foi jogado",
       "attackTitle": "Ataque",
       "aura": "Aura",

@@ -12,7 +12,6 @@ import {
   hitFormulaParts,
   partTerms,
   partUncapped,
-  statGains,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   AttackHitData,
@@ -102,6 +101,8 @@ import { useTranslation } from 'react-i18next'
 import { useAttackInfo, variantColor } from './AttackName'
 import { shownHits } from './attackGroups'
 import { AuraChips } from './auras'
+import type { BuffGains, ComputedHit } from './buffGains'
+import { buffGains, needsBuff, sameGains } from './buffGains'
 import type { BuffEffect, TeamBuff } from './buffs'
 import { buffEffects, clearToAuto, useAttackTeamData } from './buffs'
 import { EffectText, useBuffSource } from './buffText'
@@ -227,6 +228,21 @@ const hitModes: HitModeKey[] = ['avgHit', 'hit', 'critHit']
 const limitOf = (attack: TeamOptAttack, buff: BuffRef) =>
   attack.limits?.find((l) => sameBuff(l, buff))
 
+/**
+ * The limit of a party switch on `attack`, from its `copies`: it is up while any one of them is, so
+ * one that is off says nothing of the others
+ */
+export function limitOfCopies(
+  attack: TeamOptAttack,
+  copies: readonly TeamBuff[]
+) {
+  const up = copies.filter((b) => buffOn(attack, b))
+  const limits = (up.length ? up : copies).map((b) => limitOf(attack, b.ref))
+  return limits.reduce((a, b) =>
+    a && b ? (b.hits > a.hits ? b : a) : undefined
+  )
+}
+
 /** The state of `buff` during `attack`, when it is not the rotation's */
 const stateOf = (attack: TeamOptAttack, buff: BuffRef) =>
   attack.states?.find((s) => sameBuff(s, buff))?.value
@@ -325,6 +341,17 @@ function withContributorsBuff(
   )
   return { ...attack, reactionContributorStates: states }
 }
+
+/** `attack` with `buff` off for all its hits, wherever they take their stats from */
+export const withoutBuff = (
+  attack: TeamOptAttack,
+  buff: TeamBuff,
+  buffs: readonly TeamBuff[]
+) =>
+  buffCopies(buff, buffs).reduce(
+    (a, b) => withContributorsBuff(a, b, false),
+    withBuffOff(attack, buff, buffs)
+  )
 
 /**
  * `attack` with `buff` up, off or in a state in the stats it took earlier (`statSnapshots`: Oz's at
@@ -450,7 +477,7 @@ export function AttackEditor({
   // one hit as it is, and what each buff gives the attacker (gear not on now: not computed)
   const inUse = useMemo(() => buffs.filter((b) => !b.inactive), [buffs])
   const figures = useContext(AttackFiguresContext)
-  const { hit, gains, impacts, settled } = useAttackStats(
+  const { hit, gains, together, impacts, settled } = useAttackStats(
     teamId,
     characterKey,
     attack,
@@ -837,6 +864,7 @@ export function AttackEditor({
                       buffs={buffs}
                       inUse={inUse}
                       gains={gains}
+                      together={together}
                       critUncapped={critUncapped}
                       impacts={impacts}
                       settled={settled}
@@ -1441,6 +1469,7 @@ function BuffList({
   buffs,
   inUse,
   gains,
+  together,
   critUncapped,
   impacts,
   settled,
@@ -1457,7 +1486,9 @@ function BuffList({
   /** The buffs that can do something now (not gear that is off) */
   inUse: TeamBuff[]
   /** What each buff gives the attacker */
-  gains: Partial<Record<string, StatGain[]>>
+  gains: Partial<Record<string, BuffGains>>
+  /** The buffs that only work together: for each, the ones it gives nothing without */
+  together: Partial<Record<string, string[]>>
   /** The hit's CRIT Rate before its 100% cap, when capped */
   critUncapped?: number
   /** What each buff is worth on one hit */
@@ -1553,34 +1584,31 @@ function BuffList({
   // it (Danica's ATK is her Burst's: its Maid Form, a Skill state, is only needed for it), else on
   // the first one listed.
   const sharedWith = useMemo(() => {
-    const bySignature = new Map<string, TeamBuff[]>()
+    const sets: TeamBuff[][] = []
     for (const buff of ordered) {
-      if (copyKeys.has(buff.key)) continue
-      const found = gains[buff.key]
-      if (!found?.length) continue
-      const signature = found
-        .map(({ key, value }) => `${key}:${value.toPrecision(6)}`)
-        .sort()
-        .join('|')
-      bySignature.set(signature, [...(bySignature.get(signature) ?? []), buff])
+      if (copyKeys.has(buff.key) || !together[buff.key]?.length) continue
+      const set = sets.find((s) =>
+        s.some((b) => together[buff.key]?.includes(b.key))
+      )
+      if (set) set.push(buff)
+      else sets.push([buff])
     }
     const lists = (buff: TeamBuff) => {
       const owner = buff.ref.owner === 'team' ? characterKey : buff.ref.owner
       const data = teamData?.[owner]?.target
-      const stats = new Set((gains[buff.key] ?? []).map((g) => g.key))
+      const stats = new Set(gains[buff.key]?.all.map((g) => g.key))
       const state = stateOf(attack, buff.ref) ?? buff.value
       return buffEffects(buff.fields && stateAt(buff.fields, state), data).some(
         (effect) => !!effect.stat && stats.has(effect.stat)
       )
     }
     const shared: Partial<Record<string, TeamBuff>> = {}
-    for (const group of bySignature.values()) {
-      if (group.length < 2) continue
+    for (const group of sets) {
       const holder = group.find(lists) ?? group[0]
       for (const buff of group) if (buff !== holder) shared[buff.key] = holder
     }
     return shared
-  }, [ordered, copyKeys, gains, teamData, characterKey, attack])
+  }, [ordered, copyKeys, together, gains, teamData, characterKey, attack])
   // (a buff only needed for another's effect is not a row of its own: its state is set on that
   // one's row, "Elemental Burst +400 ATK" with Danica's Maid Form under it)
   const requires = useMemo(() => {
@@ -1862,7 +1890,7 @@ function BuffGroup({
   attack: TeamOptAttack
   impacts: Partial<Record<string, BuffImpact>>
   /** What each buff gives the attacker (by buff key) */
-  gains: Partial<Record<string, StatGain[]>>
+  gains: Partial<Record<string, BuffGains>>
   critUncapped?: number
   /** The buffs each one needs for its effect (they work only together), by its key */
   requires: Partial<Record<string, TeamBuff[]>>
@@ -1942,7 +1970,7 @@ function BuffRow({
   /** What the buff is worth on one hit; undefined while computing */
   impact: BuffImpact | undefined
   /** What it gives the attacker, exactly; undefined while computing */
-  gains: StatGain[] | undefined
+  gains: BuffGains | undefined
   /** The hit's CRIT Rate before its 100% cap, when capped */
   critUncapped?: number
   /** Where what it gives is read (undefined while it is built) */
@@ -1967,7 +1995,7 @@ function BuffRow({
   ) => onChange(copies.reduce(edit, attack))
   // No effect because the hit's CRIT Rate is over 100% even without it: says so (it is not that
   // the buff does not apply)
-  const critGain = (gains ?? [])
+  const critGain = (gains?.all ?? [])
     .filter((g) => g.key.endsWith('critRate_'))
     .reduce((n, g) => n + g.value, 0)
   const cappedWithout =
@@ -1982,8 +2010,8 @@ function BuffRow({
       // (no figures: no builds to read what it gives with, so nothing to wait for)
       buff.inactive || !figures
         ? []
-        : gains?.length
-          ? gains.map(gainEffect)
+        : gains?.all.length
+          ? gains.own.map(gainEffect)
           : data && gains
             ? // (its values are someone else's: only what it does, in words)
               buffEffects(
@@ -2203,6 +2231,9 @@ function BuffRow({
             />
           ))
         )}
+        {!buff.inactive && figures && !!gains?.through.length && (
+          <RaisedBuffs through={gains.through} dim={!on} />
+        )}
       </Box>
       <Box
         sx={{
@@ -2228,7 +2259,7 @@ function BuffRow({
               : t('teamOpt.editor.notActive', 'not active')}
           </Typography>
         ) : (
-          <ImpactText impact={impact} gains={gains} />
+          <ImpactText impact={impact} gains={gains?.all} />
         )}
       </Box>
       <Box
@@ -2300,14 +2331,82 @@ function BuffRow({
       </Box>
       <Box sx={{ gridArea: 'hits', justifySelf: 'end', minWidth: 0 }}>
         {on && (
-          <HitsLimit
-            attack={attack}
-            buff={buff}
-            copies={copies}
-            onChange={onChange}
-          />
+          <HitsLimit attack={attack} copies={copies} onChange={onChange} />
         )}
       </Box>
+    </Box>
+  )
+}
+
+/**
+ * What a buff gives through others, by raising their own amounts: whose each is, and that it is in
+ * that one's number already
+ */
+function RaisedBuffs({
+  through,
+  dim,
+}: {
+  through: BuffGains['through']
+  dim: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const { gender } = useDBMeta()
+  const source = useBuffSource()
+  const uses = useContext(HitUsesContext)
+  return (
+    <Box
+      sx={{
+        flexBasis: '100%',
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        columnGap: 1.25,
+        fontSize: 12.5,
+        color: 'text.secondary',
+        opacity: dim ? 0.55 : 1,
+      }}
+    >
+      <Box component="span" sx={{ color: 'text.disabled' }}>
+        {t('teamOpt.editor.raises', 'Raises')}
+      </Box>
+      {through.map(({ buff, gains }) => {
+        const { owner } = buff.ref
+        // (the hit's own stats, if it uses any: an A4 for every element would list seven)
+        const used = uses ? gains.filter((g) => uses.has(g.key)) : gains
+        return (
+          <SuspenseTooltip
+            key={buff.key}
+            arrow
+            title={t(
+              'teamOpt.editor.raisesTip',
+              'Already included in that buff’s number, not added on top of it.'
+            )}
+          >
+            <Box
+              component="span"
+              sx={{
+                display: 'inline-flex',
+                flexWrap: 'wrap',
+                alignItems: 'baseline',
+                columnGap: 0.75,
+                cursor: 'help',
+              }}
+            >
+              <span>
+                {owner !== 'team' && (
+                  <>
+                    <CharacterName characterKey={owner} gender={gender} />{' '}
+                  </>
+                )}
+                {source(buff)}
+              </span>
+              {(used.length ? used : gains).map((gain) => (
+                <EffectText key={gain.key} effect={gainEffect(gain)} />
+              ))}
+            </Box>
+          </SuspenseTooltip>
+        )
+      })}
     </Box>
   )
 }
@@ -2445,19 +2544,17 @@ function StateSelect({
 /** The hits the buff is up for: all of them, or the first few (Shenhe's quills, a buff that runs out) */
 function HitsLimit({
   attack,
-  buff,
   copies,
   onChange,
 }: {
   attack: TeamOptAttack
-  buff: TeamBuff
   /** Every member's copy of a party switch (itself first): limited together */
   copies: TeamBuff[]
   onChange: (attack: TeamOptAttack) => void
 }) {
   const { t } = useTranslation('page_team')
   const readOnly = useContext(AttackReadOnlyContext)
-  const limit = limitOf(attack, buff.ref)
+  const limit = limitOfCopies(attack, copies)
   const [editing, setEditing] = useState(false)
   const hint = t(
     'teamOpt.editor.limitHint',
@@ -3178,7 +3275,10 @@ function useAttackStats(
   const { gender } = useDBMeta()
   const [teamOpt] = useTeamOpt(teamId)
   const [hit, setHit] = useState<AttackHitData | null | undefined>()
-  const [gains, setGains] = useState<Partial<Record<string, StatGain[]>>>({})
+  const [gains, setGains] = useState<Partial<Record<string, BuffGains>>>({})
+  const [together, setTogether] = useState<Partial<Record<string, string[]>>>(
+    {}
+  )
   const [impacts, setImpacts] = useState<Partial<Record<string, BuffImpact>>>(
     {}
   )
@@ -3218,47 +3318,103 @@ function useAttackStats(
       })
     const hitValue = (data: ReturnType<typeof dataOf>) =>
       typeof data?.hit?.value === 'number' ? data.hit.value : Number.NaN
+    // (the hit without a buff is asked for again by each one that raises it)
+    const seen = new Map<string, ReturnType<typeof dataOf>>()
+    const compute = (variant: TeamOptAttack) => {
+      const id = JSON.stringify([
+        variant.limits,
+        variant.states,
+        variant.statSnapshots,
+        variant.reactionContributorStates,
+      ])
+      if (!seen.has(id)) seen.set(id, dataOf(variant))
+      return seen.get(id)
+    }
+    const calculation = {
+      without: (a: TeamOptAttack, b: TeamBuff) => withoutBuff(a, b, buffs),
+      compute,
+    }
+    const up = buffs.filter(
+      (b) => buffOn(attack, b) || snapshotStateOf(attack, b.ref)
+    )
+    // each buff's hit with it and without it, and its gains
+    const computed = new Map<
+      TeamBuff,
+      { on: ComputedHit; off: ComputedHit; gains: BuffGains }
+    >()
+    /** The buffs with the same gains that give nothing without each other */
+    const findTogether = () => {
+      const found: Partial<Record<string, string[]>> = {}
+      const list = [...computed]
+      list.forEach(([buff, { on, off, gains }], n) => {
+        const copies = buffCopies(buff, buffs)
+        for (const [other, its] of list.slice(n + 1)) {
+          if (
+            copies.includes(other) ||
+            !gains.all.length ||
+            !sameGains(gains.all, its.gains.all) ||
+            !needsBuff(on, off, other, calculation)
+          )
+            continue
+          found[buff.key] = [...(found[buff.key] ?? []), other.key]
+          found[other.key] = [...(found[other.key] ?? []), buff.key]
+        }
+      })
+      return found
+    }
     let asIs: ReturnType<typeof dataOf>
     let i = -1
     let timer: ReturnType<typeof setTimeout> | undefined
     const next = () => {
       if (cancelled) return
       if (i < 0) {
-        asIs = dataOf(attack)
+        asIs = compute(attack)
         setHit(asIs ?? null)
       } else {
         const buff = buffs[i]
         if (!buff) {
+          setTogether(findTogether())
+          seen.clear()
+          computed.clear()
           setSettledKey(key)
           return
         }
         // off for every hit (a shared reaction: for each contributor too, whose states were
         // captured as the hit landed)
-        const off = dataOf(
-          buffCopies(buff, buffs).reduce(
-            (a, b) => withContributorsBuff(a, b, false),
-            withBuffOff(attack, buff, buffs)
-          )
-        )
+        const offAttack = calculation.without(attack, buff)
+        const off = compute(offAttack)
         // up for every hit: the attack as it is, unless the buff is off or limited there (off in
         // the stats it took earlier too: up there as well)
         const held =
           !buffOn(attack, buff) &&
           !noChange({ on: hitValue(asIs), off: hitValue(off) })
-        const on = attack.reactionContributors?.length
-          ? dataOf(
-              withContributorsBuff(
-                withSnapshotsBuff(withBuffOn(attack, buff), buff, true),
-                buff,
-                true
-              )
+        const onAttack = attack.reactionContributors?.length
+          ? withContributorsBuff(
+              withSnapshotsBuff(withBuffOn(attack, buff), buff, true),
+              buff,
+              true
             )
           : !buffOn(attack, buff) && !held
-            ? dataOf(withSnapshotsBuff(withBuffOn(attack, buff), buff, true))
+            ? withSnapshotsBuff(withBuffOn(attack, buff), buff, true)
             : limitOf(attack, buff.ref)
-              ? dataOf(withBuffOn(attack, buff))
-              : asIs
-        const found = on && off ? statGains(on.target, off.target) : []
+              ? withBuffOn(attack, buff)
+              : attack
+        const on = compute(onAttack)
+        let found: BuffGains = { all: [], own: [], through: [] }
+        if (on && off) {
+          const hits = {
+            on: { attack: onAttack, data: on },
+            off: { attack: offAttack, data: off },
+          }
+          const copies = buffCopies(buff, buffs)
+          found = buffGains(
+            hits.on,
+            hits.off,
+            up.filter((b) => !copies.includes(b)),
+            calculation
+          )
+          computed.set(buff, { ...hits, gains: found })
+        }
         setGains((prev) => ({ ...prev, [buff.key]: found }))
         setImpacts((prev) => ({
           ...prev,
@@ -3294,6 +3450,7 @@ function useAttackStats(
   return {
     hit,
     gains,
+    together,
     impacts,
     settled: settledKey === key && buffs.every((b) => impacts[b.key]),
   }

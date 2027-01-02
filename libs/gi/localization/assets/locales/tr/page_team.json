@@ -487,6 +487,8 @@
       "cancel": "İptal",
       "actionHits": "Bu eylemin vuruşları",
       "alsoNeeds": "Ayrıca gerekir",
+      "raises": "Artırır:",
+      "raisesTip": "O güçlendirmenin değerine zaten dahildir, üzerine eklenmez.",
       "asPlayed": "Oynandığı gibi",
       "attackTitle": "Saldırı",
       "aura": "Aura",

@@ -551,6 +551,27 @@ export function buffEffects(
   return values.length ? values : texts.slice(0, 1)
 }
 
+/** How much of `stat` `fields` (a buff's, in one state) list in `data`: what the buff gives of it */
+export function listedStat(
+  fields: readonly IFieldDisplay[] | undefined,
+  data: UIData | undefined,
+  stat: string
+): number {
+  let total = 0
+  for (const field of fields ?? [])
+    try {
+      if (!data || !('node' in field) || typeof field.node === 'function')
+        continue
+      if (field.node.info?.path !== stat) continue
+      if (field.canShow && !field.canShow(data)) continue
+      const { value } = data.get(field.node)
+      if (typeof value === 'number' && Number.isFinite(value)) total += value
+    } catch {
+      // a field this data cannot compute: not counted
+    }
+  return total
+}
+
 /**
  * The team's data during `attack`, as the rotation computes it: the buffs in the states it uses,
  * its member on the field, the extra buffs counted. Where the editor reads what each buff gives.

@@ -455,6 +455,8 @@
       "cancel": "Hủy",
       "actionHits": "Các đòn của hành động này",
       "alsoNeeds": "Cũng cần",
+      "raises": "Tăng",
+      "raisesTip": "Đã tính trong chỉ số của buff đó, không cộng thêm nữa.",
       "asPlayed": "Như khi chơi",
       "attackTitle": "Đòn",
       "aura": "Nguyên tố bám",

@@ -455,6 +455,8 @@
       "cancel": "취소",
       "actionHits": "이 행동의 타격",
       "alsoNeeds": "추가 조건",
+      "raises": "강화:",
+      "raisesTip": "그 버프의 수치에 이미 포함되어 있으며, 추가로 더해지지 않습니다.",
       "asPlayed": "실제 적용대로",
       "attackTitle": "공격",
       "aura": "부착 원소",
