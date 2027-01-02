@@ -122,8 +122,9 @@ const newer = await connected({ versionNegotiation: { mode: 'auto' } })
 for (const by of [client, newer]) {
   const { name: team } = await call('simulate_team', national.team, by)
   const { link } = await call('open_team', { team, onlyLink: true }, by)
-  assert.match(link, /^https:\/\/stellaroptimizer\.com\/#?\/?teams\/import/)
-  const packed = link.slice(link.indexOf('data=z.') + 'data=z.'.length)
+  const copy = 'https://stellaroptimizer.com/#/t/z.'
+  assert(link.startsWith(copy), `${link} is no link to a copy of the team`)
+  const packed = link.slice(copy.length)
   const { source } = JSON.parse(
     inflateRawSync(Buffer.from(packed, 'base64url'))
   )
