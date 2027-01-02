@@ -484,6 +484,23 @@ it('ends in a tab where a newer version of the site took over', async () => {
   expect(rounds()).toBe(0)
 })
 
+it.each([
+  ['the databases', mocks.round],
+  ['what runs found', mocks.runs],
+])('ends without an error where that happens amid a round of %s', async (_, part) => {
+  const log = vi.spyOn(console, 'error').mockReturnValue()
+  part.mockImplementation(async () => {
+    await mocks.storage!.stop()
+    throw new Error('This tab saves nothing any longer')
+  })
+  await nextRound()
+  expect(rounds()).toBe(1)
+  expect(log).not.toHaveBeenCalled()
+  expect(getShown().problem).toBe(undefined)
+  await seconds(600)
+  expect(rounds()).toBe(1)
+})
+
 describe('what the player answered', () => {
   const question = { slot: 1 } as never
   const answered = () =>

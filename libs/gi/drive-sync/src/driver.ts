@@ -137,6 +137,12 @@ export class Driver {
     return this.run(true, isNews)
   }
 
+  /** Also where a newer version of the site took over, maybe amid a round: the page tells of it */
+  private isOver() {
+    if (savesNothing()) this.stop()
+    return this.isStopped
+  }
+
   private onVisibility() {
     if (document.visibilityState !== 'visible') {
       this.askAt = Number.POSITIVE_INFINITY
@@ -255,8 +261,7 @@ export class Driver {
     isNews: boolean,
     onDone: (databases: Results) => void
   ): Promise<void> {
-    if (savesNothing()) this.stop()
-    if (this.isStopped) return
+    if (this.isOver()) return
     clearTimeout(this.timer)
     clearTimeout(this.waiting)
     this.isRunning = true
@@ -288,7 +293,7 @@ export class Driver {
       })
       if (!round && !this.isStopped) this.look(LOOK_AGAIN)
     } catch (e) {
-      if (!this.isStopped) this.onError(e)
+      if (!this.isOver()) this.onError(e)
     } finally {
       this.isRunning = false
       this.restsUntil = Date.now() + REST * (Date.now() - began)
@@ -357,7 +362,7 @@ export class Driver {
       if (hasMore) this.comeBack(LOOK_AGAIN)
       if (isWaiting) this.takeInLater()
     } catch (e) {
-      if (this.isStopped) return
+      if (this.isOver()) return
       if (e instanceof DriveError) this.onError(e)
       else console.error(e)
     }
